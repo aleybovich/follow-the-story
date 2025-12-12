@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help - Follow Along Story Player</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="bulma.min.css">
+    <style>
+        .help-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .help-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .back-btn {
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="help-container">
+        <a href="play.html" class="button is-light back-btn" data-i18n="back_btn">← Back to Player</a>
+
+        <div class="help-card">
+            <h1 class="title is-2 has-text-centered mb-6" data-i18n="title">How to Use</h1>
+
+            <div class="columns is-multiline">
+                <div class="column is-6">
+                    <div class="box h-100">
+                        <span class="feature-icon">🎧</span>
+                        <h3 class="title is-4" data-i18n="listening_title">Listening</h3>
+                        <p data-i18n="listening_desc">Click the <strong>Play</strong> button to start reading the story.
+                            The text will highlight as
+                            it is spoken. You can <strong>Pause</strong> or <strong>Stop</strong> at any time.</p>
+                    </div>
+                </div>
+
+                <div class="column is-6">
+                    <div class="box h-100">
+                        <span class="feature-icon">👆</span>
+                        <h3 class="title is-4" data-i18n="touch_title">Touch-to-Play</h3>
+                        <p data-i18n="touch_desc">Tap or click on <strong>any sentence</strong> in the text to hear just
+                            that sentence. The
+                            player will read it and then pause, allowing you to study it at your own pace.</p>
+                    </div>
+                </div>
+
+                <div class="column is-6">
+                    <div class="box h-100">
+                        <span class="feature-icon">👀</span>
+                        <h3 class="title is-4" data-i18n="follow_title">Follow Mode</h3>
+                        <p data-i18n="follow_desc">Use the <strong>Follow</strong> toggle to turn highlighting on or
+                            off. When on, the page will
+                            automatically scroll to keep the current sentence in view.</p>
+                    </div>
+                </div>
+
+                <div class="column is-6">
+                    <div class="box h-100">
+                        <span class="feature-icon">⚙️</span>
+                        <h3 class="title is-4" data-i18n="settings_title">Settings</h3>
+                        <p data-i18n="settings_desc">Open the menu (top right) to change the <strong>Voice</strong>,
+                            adjust the <strong>Reading
+                                Speed</strong>, or change the <strong>Pause Duration</strong> between sentences.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="has-text-centered mt-6">
+                <p class="is-size-5" data-i18n="enjoy">Enjoy your story!</p>
+                <a href="play.html" class="button is-primary is-large mt-4" data-i18n="start_btn">Start Listening</a>
+            </div>
+        </div>
+    </div>
+    <script src="assets/js/i18n.js"></script>
+</body>
+
+</html>
