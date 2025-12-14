@@ -18,6 +18,12 @@ FROM alpine:latest
 
 WORKDIR /root/
 
+# Build info for cache busting and display
+ARG BUILD_NUM=dev
+ARG BUILD_TIME=unknown
+ENV BUILD_NUM=${BUILD_NUM}
+ENV BUILD_TIME=${BUILD_TIME}
+
 # Copy the binary from the builder stage
 COPY --from=builder /app/eng-tts .
 

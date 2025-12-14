@@ -1,5 +1,5 @@
 const translations = {
-    en: {
+    'en-US': {
         // Help Page
         title: "How to Use",
         back_btn: "← Back to Player",
@@ -22,9 +22,16 @@ const translations = {
         pause_label: "Pause Between Sentences",
         follow_label: "Follow Text",
         help_btn: "Help & Guide",
-        language_label: "Language"
+        language_label: "Language",
+        // Practice page
+        practice_btn: "Practice",
+        study_btn: "Study",
+        listen_btn: "Listen",
+        check_btn: "Check",
+        next_btn: "Next",
+        practice_placeholder: "Type what you hear..."
     },
-    vi: {
+    'vi-VN': {
         // Help Page
         title: "Hướng dẫn sử dụng",
         back_btn: "← Quay lại",
@@ -47,44 +54,70 @@ const translations = {
         pause_label: "Thời gian nghỉ giữa câu",
         follow_label: "Theo dõi văn bản",
         help_btn: "Hướng dẫn sử dụng",
-        language_label: "Ngôn ngữ"
-    }
-};
+        language_label: "Ngôn ngữ",
+        // Practice page
+        practice_btn: "Thực hành",
+        study_btn: "Học",
+        listen_btn: "Nghe",
+        check_btn: "Kiểm tra",
+        next_btn: "Tiếp",
+        practice_placeholder: "Nhập những gì bạn nghe..."
+    },
+    'es-ES': {
+        // Help Page
+        title: "Cómo usar",
+        back_btn: "← Volver al reproductor",
+        listening_title: "Escuchar",
+        listening_desc: "Haz clic en el botón <strong>Reproducir</strong> para empezar a leer la historia. El texto se resaltará mientras se lee. Puedes <strong>Pausar</strong> o <strong>Detener</strong> en cualquier momento.",
+        touch_title: "Tocar para escuchar",
+        touch_desc: "Toca o haz clic en <strong>cualquier oración</strong> del texto para escuchar solo esa oración. El reproductor la leerá y luego pausará, permitiéndote estudiar a tu propio ritmo.",
+        follow_title: "Modo Seguir",
+        follow_desc: "Usa el interruptor <strong>Seguir</strong> para activar o desactivar el resaltado. Cuando está activado, la página se desplazará automáticamente para mantener la oración actual visible.",
+        settings_title: "Configuración",
+        settings_desc: "Abre el menú (arriba a la derecha) para cambiar la <strong>Voz</strong>, ajustar la <strong>Velocidad de lectura</strong> o cambiar la <strong>Duración de pausa</strong> entre oraciones.",
+        enjoy: "¡Disfruta tu historia!",
+        start_btn: "Empezar a escuchar",
 
-function updateLanguage(lang) {
+        // Player / Settings
+        settings_header: "Configuración",
+        select_story: "Seleccionar historia",
+        voice_label: "Voz",
+        speed_label: "Velocidad de lectura",
+        pause_label: "Pausa entre oraciones",
+        follow_label: "Seguir texto",
+        help_btn: "Ayuda y guía",
+        language_label: "Idioma",
+        // Practice page
+        practice_btn: "Practicar",
+        study_btn: "Estudiar",
+        listen_btn: "Escuchar",
+        check_btn: "Verificar",
+        next_btn: "Siguiente",
+        practice_placeholder: "Escribe lo que escuchas..."
+    }
+}
+
+// Apply translations to DOM (does not save)
+function applyLanguage(lang) {
     const elements = document.querySelectorAll('[data-i18n]');
     elements.forEach(el => {
         const key = el.getAttribute('data-i18n');
         if (translations[lang] && translations[lang][key]) {
             el.innerHTML = translations[lang][key];
+        } else {
+            el.innerHTML = ""
         }
     });
-    localStorage.setItem('app-language', lang);
 
-    // Update dropdown if it exists on this page
+    // Update dropdown to reflect current language
     const langSelect = document.getElementById('langSelect');
     if (langSelect) {
         langSelect.value = lang;
     }
 }
 
-function initLocalization() {
-    // Load saved language or detect browser language or default to English
-    let defaultLang = 'en';
-    const browserLang = navigator.language.split('-')[0];
-    if (translations[browserLang]) {
-        defaultLang = browserLang;
-    }
+// Apply language on page load
+document.addEventListener('DOMContentLoaded', () => {
+    applyLanguage(window.APP_LANG);
+});
 
-    const savedLang = localStorage.getItem('app-language') || defaultLang;
-    updateLanguage(savedLang);
-
-    const langSelect = document.getElementById('langSelect');
-    if (langSelect) {
-        langSelect.addEventListener('change', (e) => {
-            updateLanguage(e.target.value);
-        });
-    }
-}
-
-document.addEventListener('DOMContentLoaded', initLocalization);

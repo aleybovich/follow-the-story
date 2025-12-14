@@ -1,0 +1,77 @@
+{{define "title"}}Practice{{end}}
+
+{{define "styles"}}
+<link rel="stylesheet" href="assets/css/practice.css?v={{.BuildNum}}">
+{{end}}
+
+{{define "content"}}
+<div class="container">
+    <div class="columns is-centered">
+        <div class="column is-10-tablet is-8-desktop">
+            <div class="main-content-wrapper">
+                <!-- Story Selector Header -->
+                <div class="page-header">
+                    <div class="select is-medium">
+                        <select id="storySelect">
+                            <option value="">Loading...</option>
+                        </select>
+                    </div>
+                    <a href="study.html" class="button is-info is-medium">
+                        <span class="icon"><i class="fa-solid fa-book-open"></i></span>
+                        <span data-i18n="study_btn">Study</span>
+                    </a>
+                </div>
+
+                <div class="card">
+                    <div class="card-content">
+                        <div class="content">
+                            <div class="progress-header">
+                                <div class="progress-left">
+                                    <button id="playBtn" class="button is-warning is-medium">
+                                        <span class="icon is-small"><i class="fa-solid fa-volume-high"></i></span>
+                                    </button>
+                                </div>
+                                <div class="buttons has-addons actions">
+                                    <button id="checkBtn" class="button is-success is-medium" style="display: none">
+                                        <span class="icon is-small"><i class="fa-solid fa-check"></i></span>
+                                        <span data-i18n="check_btn">Check</span>
+                                    </button>
+                                    <button id="nextBtn" class="button is-primary is-medium" style="display: none">
+                                        <span class="icon is-small"><i class="fa-solid fa-arrow-right"></i></span>
+                                        <span data-i18n="next_btn">Next</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Progress bar with centered text -->
+                            <div class="progress-bar-wrapper">
+                                <progress id="progressBar" class="progress is-primary is-large" value="0"
+                                    max="100"></progress>
+                                <span id="progressText" class="progress-text">0 / 0</span>
+                            </div>
+
+                            <!-- Input area with inline feedback overlay -->
+                            <div class="field input-field-container">
+                                <div class="control">
+                                    <textarea id="userInput" class="textarea is-medium" rows="5"
+                                        placeholder="Type what you hear..."
+                                        data-i18n-placeholder="practice_placeholder"></textarea>
+                                    <div id="feedbackArea" class="feedback-overlay" style="display: none;">
+                                        <div id="feedbackText"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    {{end}}
+
+    {{define "scripts"}}
+    <script src="assets/js/practice.js?v={{.BuildNum}}"></script>
+    {{end}}
+
+    {{template "base" .}}

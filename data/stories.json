@@ -2,12 +2,60 @@
     {
         "title": "The Lost Cat",
         "lang": "en",
-        "text": "Mia has a small cat. The cat’s name is Lulu. One morning, Mia cannot find Lulu. She looks under the bed. She looks in the kitchen. She looks in the garden. But Lulu is not there. Mia feels worried. She walks outside and calls, “Lulu! Lulu!” After a few minutes, Mia hears a soft sound. It is a meow. She follows the sound. Lulu is sitting inside a big box near the door. Mia laughs and picks her up. She takes Lulu home and gives her food. They are both happy."
+        "text": "Mia has a small cat. The cat's name is Lulu. One morning, Mia cannot find Lulu. She looks under the bed. She looks in the kitchen. She looks in the garden. But Lulu is not there. Mia feels worried. She walks outside and calls, “Lulu! Lulu!” After a few minutes, Mia hears a soft sound. It is a meow. She follows the sound. Lulu is sitting inside a big box near the door. Mia laughs and picks her up. She takes Lulu home and gives her food. They are both happy.",
+        "translations": {
+            "vi": {
+                "morning": "buổi sáng",
+                "kitchen": "nhà bếp",
+                "garden": "khu vườn",
+                "worried": "lo lắng",
+                "outside": "bên ngoài",
+                "sound": "âm thanh",
+                "follows": "đi theo",
+                "inside": "bên trong",
+                "laughs": "cười",
+                "happy": "hạnh phúc"
+            },
+            "es": {
+                "morning": "mañana",
+                "kitchen": "cocina",
+                "garden": "jardín",
+                "worried": "preocupada",
+                "outside": "afuera",
+                "sound": "sonido",
+                "follows": "sigue",
+                "inside": "dentro",
+                "laughs": "ríe",
+                "happy": "feliz"
+            }
+        }
     },
     {
         "title": "A Day at the Park",
         "lang": "en",
-        "text": "Tom goes to the park on Saturday morning. The sun is warm and the sky is blue. Tom brings a ball and a bottle of water. At the park, he sees two children playing. They smile at him. Tom smiles back. They all play with the ball together. They run, jump, and laugh. After a while, they sit on a bench to rest. They drink water and talk about school. When it is time to go home, Tom says he had fun. He walks home feeling happy."
+        "text": "Tom goes to the park on Saturday morning. The sun is warm and the sky is blue. Tom brings a ball and a bottle of water. At the park, he sees two children playing. They smile at him. Tom smiles back. They all play with the ball together. They run, jump, and laugh. After a while, they sit on a bench to rest. They drink water and talk about school. When it is time to go home, Tom says he had fun. He walks home feeling happy.",
+        "translations": {
+            "vi": {
+                "park": "công viên",
+                "Saturday": "thứ bảy",
+                "warm": "ấm áp",
+                "bottle": "cái chai",
+                "children": "trẻ em",
+                "together": "cùng nhau",
+                "bench": "ghế dài",
+                "rest": "nghỉ ngơi"
+            },
+            "es": {
+                "park": "parque",
+                "Saturday": "sábado",
+                "warm": "cálido",
+                "bottle": "botella",
+                "children": "niños",
+                "together": "juntos",
+                "bench": "banco",
+                "rest": "descansar"
+            }
+        }
     },
     {
         "title": "The Rainy Morning",
