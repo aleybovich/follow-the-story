@@ -140,7 +140,7 @@ class PracticePlayer {
             return;
         }
 
-        speechSynthesis.cancel();
+        cancelSpeech();
         this.playBtn.disabled = true;
 
         const utterance = makeUtterance(this.chunks[this.currentChunkIndex], this.lang,
@@ -151,7 +151,8 @@ class PracticePlayer {
             this.checkBtn.style.display = '';  // Show check after chunk plays
         };
 
-        speechSynthesis.speak(utterance);
+        this.currentUtterance = utterance;
+        speakSoon(utterance, () => this.currentUtterance === utterance);
     }
 
     checkAnswer() {

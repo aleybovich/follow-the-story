@@ -94,7 +94,7 @@ class StoryPlayer {
         }
         if (!this.chunkEnded) {
             this.currentUtterance = null; // its cancel event is now stale
-            speechSynthesis.cancel();
+            cancelSpeech();
         }
         this.ui.setControlsState('paused');
     }
@@ -120,7 +120,7 @@ class StoryPlayer {
 
     stop() {
         this.currentUtterance = null;
-        speechSynthesis.cancel();
+        cancelSpeech();
         this.reset();
     }
 
@@ -184,7 +184,7 @@ class StoryPlayer {
             }, currentPauseMs);
         };
 
-        speechSynthesis.speak(utter);
+        speakSoon(utter, () => this.currentUtterance === utter && this.isPlaying);
     }
 
     playFromIndex(index) {
@@ -194,7 +194,7 @@ class StoryPlayer {
         }
         // Stop current playback but don't fully reset UI state yet
         this.currentUtterance = null;
-        speechSynthesis.cancel();
+        cancelSpeech();
         if (this.pauseTimeout) {
             clearTimeout(this.pauseTimeout);
             this.pauseTimeout = null;
@@ -531,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const { voiceName, rate, pauseMs } = ui.getSettings();
             player.resume(voiceName, rate, pauseMs);
         } else {
-            speechSynthesis.cancel();
+            cancelSpeech();
             const { voiceName, rate, pauseMs } = ui.getSettings();
             player.play(voiceName, rate, pauseMs);
         }

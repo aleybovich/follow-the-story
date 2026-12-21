@@ -234,3 +234,25 @@ function setTextLang(el, lang, dir) {
 function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+// Chrome on macOS can drop an utterance's voice when speak() follows
+// cancel() immediately, so speech goes through these two helpers, which leave
+// a short gap after a cancel.
+let lastSpeechCancel = 0;
+
+function cancelSpeech() {
+    lastSpeechCancel = Date.now();
+    speechSynthesis.cancel();
+}
+
+/** Speak, waiting briefly if speech was just cancelled. isCurrent() can veto a late start. */
+function speakSoon(utter, isCurrent = () => true) {
+    const wait = 150 - (Date.now() - lastSpeechCancel);
+    if (wait <= 0) {
+        speechSynthesis.speak(utter);
+        return;
+    }
+    setTimeout(() => {
+        if (isCurrent()) speechSynthesis.speak(utter);
+    }, wait);
+}
