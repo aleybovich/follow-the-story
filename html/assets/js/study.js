@@ -20,8 +20,7 @@ class StoryPlayer {
         this.loadStory = this.loadStory.bind(this);
 
         // Initialize
-        speechSynthesis.onvoiceschanged = this.populateVoices;
-        this.populateVoices();
+        watchVoices(this.populateVoices);
         this.fetchStories();
     }
 
@@ -29,8 +28,8 @@ class StoryPlayer {
         return this.story ? this.story.lang : '';
     }
 
-    populateVoices() {
-        this.voices = speechSynthesis.getVoices();
+    populateVoices(voices) {
+        this.voices = voices || speechSynthesis.getVoices();
         this.ui.updateVoiceList(this.voices, this.lang);
     }
 
@@ -67,6 +66,10 @@ class StoryPlayer {
     }
 
     play(voiceName, rate, pauseMs) {
+        if (!canSpeak(this.voices, this.lang)) {
+            showVoiceNotice(this.ui.voiceNotice, true);
+            return;
+        }
         // Parse story into chunks
         this.chunks = parseChunks(this.originalStoryText, this.lang);
         this.currentChunkIndex = 0;
@@ -182,6 +185,10 @@ class StoryPlayer {
     }
 
     playFromIndex(index) {
+        if (!canSpeak(this.voices, this.lang)) {
+            showVoiceNotice(this.ui.voiceNotice, true);
+            return;
+        }
         // Stop current playback but don't fully reset UI state yet
         speechSynthesis.cancel();
         if (this.pauseTimeout) {
@@ -228,6 +235,7 @@ class UI {
         this.storySelect = document.getElementById("storySelect");
         this.storyLangSelect = document.getElementById("storyLangSelect");
         this.stopBtnText = document.getElementById("stopBtnText");
+        this.voiceNotice = document.getElementById("voiceNotice");
         this.storyLang = '';
         this.controlsState = 'stopped';
 
@@ -274,7 +282,8 @@ class UI {
     updateVoiceList(voices, storyLang) {
         this.storyLang = storyLang;
         if (!storyLang) return;
-        fillVoiceSelect(this.voiceSelect, voices, storyLang, AppConfig.getVoiceFor(storyLang));
+        const ok = fillVoiceSelect(this.voiceSelect, voices, storyLang, AppConfig.getVoiceFor(storyLang));
+        showVoiceNotice(this.voiceNotice, !ok);
     }
 
     setControlsState(state) {

@@ -3,6 +3,7 @@ class PracticePlayer {
     constructor() {
         this.storySelect = document.getElementById("storySelect");
         this.storyLangSelect = document.getElementById("storyLangSelect");
+        this.voiceNotice = document.getElementById("voiceNotice");
         this.progressBar = document.getElementById("progressBar");
         this.progressText = document.getElementById("progressText");
         this.userInput = document.getElementById("userInput");
@@ -74,30 +75,21 @@ class PracticePlayer {
 
     loadVoices() {
         return new Promise((resolve) => {
-            const populateVoices = () => {
-                this.voices = speechSynthesis.getVoices();
-                if (this.voices.length === 0) {
-                    // Voices not ready yet, wait for event
-                    return;
-                }
+            watchVoices((voices) => {
+                this.voices = voices;
                 this.updateVoiceList();
-                resolve();
-            };
-
-            if (speechSynthesis.onvoiceschanged !== undefined) {
-                speechSynthesis.onvoiceschanged = populateVoices;
-            }
-            populateVoices();
-
-            // Fallback in case voices are already loaded or event never fires
-            setTimeout(() => resolve(), 500);
+                if (voices.length > 0) resolve();
+            });
+            // Don't hold the page if voices never arrive
+            setTimeout(resolve, 500);
         });
     }
 
     // Voices for the current story's language first, with the saved choice for it
     updateVoiceList() {
         if (!this.lang) return;
-        fillVoiceSelect(this.voiceSelect, this.voices, this.lang, AppConfig.getVoiceFor(this.lang));
+        const ok = fillVoiceSelect(this.voiceSelect, this.voices, this.lang, AppConfig.getVoiceFor(this.lang));
+        showVoiceNotice(this.voiceNotice, !ok);
     }
 
     loadSettings() {
@@ -143,6 +135,10 @@ class PracticePlayer {
 
     playCurrentChunk() {
         if (this.currentChunkIndex >= this.chunks.length) return;
+        if (!canSpeak(this.voices, this.lang)) {
+            showVoiceNotice(this.voiceNotice, true);
+            return;
+        }
 
         speechSynthesis.cancel();
         this.playBtn.disabled = true;

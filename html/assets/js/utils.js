@@ -136,44 +136,89 @@ function voiceMatchesLang(voice, lang) {
 }
 
 /**
- * Fill a <select> with voices, those for the story language first, and select
- * the user's saved voice for that language, or the first matching one.
+ * Load speech voices. Some browsers return an empty list at first and fill it
+ * later, sometimes without a voiceschanged event, so listen for the event and
+ * poll for a few seconds. Calls onUpdate each time the list changes.
+ */
+function watchVoices(onUpdate) {
+    let count = -1;
+    const check = () => {
+        const voices = speechSynthesis.getVoices();
+        if (voices.length !== count) {
+            count = voices.length;
+            onUpdate(voices);
+        }
+    };
+    speechSynthesis.addEventListener('voiceschanged', check);
+    check();
+    let tries = 0;
+    const timer = setInterval(() => {
+        check();
+        if (++tries >= 20 || count > 0) clearInterval(timer);
+    }, 250);
+}
+
+/** Voices that speak the story language (matched by voice.lang, e.g. "vi-VN"). */
+function voicesFor(voices, lang) {
+    return voices.filter(v => voiceMatchesLang(v, lang));
+}
+
+/**
+ * Fill a <select> with the voices for the story language only, selecting the
+ * user's saved voice for it or the first one. A voice for another language
+ * spells the text out letter by letter, so those are never offered.
+ * @returns {boolean} false when the device has no voice for the language
  */
 function fillVoiceSelect(select, voices, storyLang, savedName) {
     select.innerHTML = '';
-    const matching = voices.filter(v => voiceMatchesLang(v, storyLang));
-    const others = voices.filter(v => !voiceMatchesLang(v, storyLang));
-
-    const addGroup = (key, list) => {
-        if (list.length === 0) return;
-        const group = document.createElement('optgroup');
-        group.label = t(key);
-        list.forEach(v => {
-            const option = document.createElement('option');
-            option.value = v.name;
-            option.textContent = `${v.name} (${v.lang})`;
-            group.appendChild(option);
-        });
-        select.appendChild(group);
-    };
-    addGroup('voices_story_lang', matching);
-    addGroup('voices_other', others);
-
-    if (savedName && voices.some(v => v.name === savedName)) {
-        select.value = savedName;
-    } else if (matching.length > 0) {
-        select.value = matching[0].name;
+    const matching = voicesFor(voices, storyLang);
+    if (matching.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = voices.length ? t('no_voice_option') : '…';
+        select.appendChild(option);
+        select.disabled = true;
+        return voices.length === 0; // list not loaded yet: don't warn
     }
+    select.disabled = false;
+    matching.forEach(v => {
+        const option = document.createElement('option');
+        option.value = v.name;
+        option.textContent = `${v.name} (${v.lang})`;
+        select.appendChild(option);
+    });
+    select.value = matching.some(v => v.name === savedName) ? savedName : matching[0].name;
+    return true;
 }
 
-/** Build an utterance in the story language with the chosen voice and rate. */
+/** Show or hide the "no voice for this language" notice. */
+function showVoiceNotice(el, show) {
+    if (!el) return;
+    el.textContent = show ? t('no_voice_notice') : '';
+    el.hidden = !show;
+}
+
+/**
+ * Build an utterance in the story language. Only a voice that speaks that
+ * language is used; without one the browser picks a voice for utter.lang.
+ */
 function makeUtterance(text, lang, voices, voiceName, rate) {
     const utter = new SpeechSynthesisUtterance(text);
-    if (lang) utter.lang = lang;
-    const voice = voices.find(v => v.name === voiceName);
-    if (voice) utter.voice = voice;
+    const matching = voicesFor(voices, lang);
+    const voice = matching.find(v => v.name === voiceName) || matching[0];
+    if (voice) {
+        utter.voice = voice;
+        utter.lang = voice.lang;
+    } else if (lang) {
+        utter.lang = lang;
+    }
     utter.rate = rate;
     return utter;
+}
+
+/** False only when the voice list has loaded and has nothing for the language. */
+function canSpeak(voices, lang) {
+    return voices.length === 0 || voicesFor(voices, lang).length > 0;
 }
 
 /** Mark an element as holding text in the given language (fonts, screen readers, keyboards). */

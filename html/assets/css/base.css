@@ -14,3 +14,8 @@
 .page-header .select.story-lang-select select {
     width: auto;
 }
+
+.voice-notice {
+    padding: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
