@@ -1,0 +1,456 @@
+[
+    {
+        "id": "vi-mot-ngay-vui",
+        "lang": "vi",
+        "level": "A1",
+        "title": "Một ngày vui",
+        "titleTranslations": {
+            "en": "A Happy Day"
+        },
+        "text": "Nam sống ở Đà Nẵng. Nam có một căn nhà nhỏ. Nhà ở gần biển. Mỗi sáng, Nam thức dậy lúc 7 giờ. Nam uống một ly cà phê và ăn bánh mì. Sau đó, Nam đi bộ ra biển. Trời đẹp. Có nắng và gió nhẹ. Ở biển, Nam gặp một cô gái. Cô ấy tên là Lan. Lan nói: \"Chào anh! Anh có khỏe không?\" Nam cười và nói: \"Anh khỏe. Còn em?\" Lan nói: \"Em khỏe. Anh đi đâu vậy?\" Nam nói: \"Anh đi uống cà phê. Em có muốn đi cùng anh không?\" Lan nói: \"Có! Em thích cà phê.\" Hai người đi đến một quán cà phê nhỏ. Họ uống cà phê và nói chuyện. Nam rất vui. Hôm nay là một ngày đẹp.",
+        "vocabulary": [
+            {
+                "word": "sống",
+                "pos": "verb",
+                "translations": {
+                    "en": "to live"
+                }
+            },
+            {
+                "word": "căn nhà",
+                "pos": "noun",
+                "translations": {
+                    "en": "house"
+                }
+            },
+            {
+                "word": "gần",
+                "pos": "adjective",
+                "translations": {
+                    "en": "near"
+                }
+            },
+            {
+                "word": "biển",
+                "pos": "noun",
+                "translations": {
+                    "en": "sea, beach"
+                }
+            },
+            {
+                "word": "thức dậy",
+                "pos": "verb",
+                "translations": {
+                    "en": "to wake up"
+                }
+            },
+            {
+                "word": "ly",
+                "pos": "noun",
+                "translations": {
+                    "en": "glass, cup"
+                }
+            },
+            {
+                "word": "bánh mì",
+                "pos": "noun",
+                "translations": {
+                    "en": "bread, Vietnamese sandwich"
+                }
+            },
+            {
+                "word": "đi bộ",
+                "pos": "verb",
+                "translations": {
+                    "en": "to walk"
+                }
+            },
+            {
+                "word": "nắng",
+                "pos": "noun",
+                "translations": {
+                    "en": "sunshine"
+                }
+            },
+            {
+                "word": "gió",
+                "pos": "noun",
+                "translations": {
+                    "en": "wind"
+                }
+            },
+            {
+                "word": "nhẹ",
+                "pos": "adjective",
+                "translations": {
+                    "en": "light, gentle"
+                }
+            },
+            {
+                "word": "gặp",
+                "pos": "verb",
+                "translations": {
+                    "en": "to meet"
+                }
+            },
+            {
+                "word": "cô gái",
+                "pos": "noun",
+                "translations": {
+                    "en": "girl, young woman"
+                }
+            },
+            {
+                "word": "khỏe",
+                "pos": "adjective",
+                "translations": {
+                    "en": "well, healthy"
+                }
+            },
+            {
+                "word": "muốn",
+                "pos": "verb",
+                "translations": {
+                    "en": "to want"
+                }
+            },
+            {
+                "word": "cùng",
+                "pos": "adverb",
+                "translations": {
+                    "en": "together, with"
+                }
+            },
+            {
+                "word": "quán cà phê",
+                "pos": "noun",
+                "translations": {
+                    "en": "café"
+                }
+            },
+            {
+                "word": "nói chuyện",
+                "pos": "verb",
+                "translations": {
+                    "en": "to talk, to chat"
+                }
+            }
+        ]
+    },
+    {
+        "id": "vi-di-cho",
+        "lang": "vi",
+        "level": "A1",
+        "title": "Đi chợ",
+        "titleTranslations": {
+            "en": "Going to the Market"
+        },
+        "text": "Hôm nay là chủ nhật. Lan đi chợ với mẹ. Chợ rất đông người. Mẹ mua rau, cá và trái cây. Lan thấy một quả xoài to. Lan hỏi: \"Cô ơi, xoài này bao nhiêu tiền?\" Cô bán hàng nói: \"Hai mươi nghìn một ký.\" Lan nói: \"Cháu mua hai ký.\" Mẹ cười và trả tiền. Về nhà, hai mẹ con ăn xoài. Xoài rất ngọt. Lan rất thích đi chợ.",
+        "vocabulary": [
+            {
+                "word": "chủ nhật",
+                "pos": "noun",
+                "translations": {
+                    "en": "Sunday"
+                }
+            },
+            {
+                "word": "chợ",
+                "pos": "noun",
+                "translations": {
+                    "en": "market"
+                }
+            },
+            {
+                "word": "đông người",
+                "pos": "adjective",
+                "translations": {
+                    "en": "crowded"
+                }
+            },
+            {
+                "word": "mua",
+                "pos": "verb",
+                "translations": {
+                    "en": "to buy"
+                }
+            },
+            {
+                "word": "rau",
+                "pos": "noun",
+                "translations": {
+                    "en": "vegetables"
+                }
+            },
+            {
+                "word": "trái cây",
+                "pos": "noun",
+                "translations": {
+                    "en": "fruit"
+                }
+            },
+            {
+                "word": "xoài",
+                "pos": "noun",
+                "translations": {
+                    "en": "mango"
+                }
+            },
+            {
+                "word": "bao nhiêu tiền",
+                "pos": "phrase",
+                "translations": {
+                    "en": "how much (money)"
+                }
+            },
+            {
+                "word": "bán hàng",
+                "pos": "verb",
+                "translations": {
+                    "en": "to sell, shopkeeper"
+                }
+            },
+            {
+                "word": "nghìn",
+                "pos": "number",
+                "translations": {
+                    "en": "thousand"
+                }
+            },
+            {
+                "word": "ký",
+                "pos": "noun",
+                "translations": {
+                    "en": "kilogram"
+                }
+            },
+            {
+                "word": "trả tiền",
+                "pos": "verb",
+                "translations": {
+                    "en": "to pay"
+                }
+            },
+            {
+                "word": "ngọt",
+                "pos": "adjective",
+                "translations": {
+                    "en": "sweet"
+                }
+            }
+        ]
+    },
+    {
+        "id": "vi-gia-dinh-cua-minh",
+        "lang": "vi",
+        "level": "A1",
+        "title": "Gia đình của Minh",
+        "titleTranslations": {
+            "en": "Minh's Family"
+        },
+        "text": "Minh mười tuổi. Minh sống ở Hà Nội với gia đình. Gia đình Minh có bốn người: bố, mẹ, chị gái và Minh. Bố Minh là bác sĩ. Mẹ Minh là giáo viên. Chị gái Minh tên là Hoa. Hoa học đại học. Buổi tối, cả nhà ăn cơm cùng nhau. Mẹ nấu canh và cá kho. Sau bữa tối, Minh làm bài tập. Hoa giúp Minh học tiếng Anh. Minh yêu gia đình của mình.",
+        "vocabulary": [
+            {
+                "word": "tuổi",
+                "pos": "noun",
+                "translations": {
+                    "en": "years old"
+                }
+            },
+            {
+                "word": "gia đình",
+                "pos": "noun",
+                "translations": {
+                    "en": "family"
+                }
+            },
+            {
+                "word": "chị gái",
+                "pos": "noun",
+                "translations": {
+                    "en": "older sister"
+                }
+            },
+            {
+                "word": "bác sĩ",
+                "pos": "noun",
+                "translations": {
+                    "en": "doctor"
+                }
+            },
+            {
+                "word": "giáo viên",
+                "pos": "noun",
+                "translations": {
+                    "en": "teacher"
+                }
+            },
+            {
+                "word": "đại học",
+                "pos": "noun",
+                "translations": {
+                    "en": "university"
+                }
+            },
+            {
+                "word": "buổi tối",
+                "pos": "noun",
+                "translations": {
+                    "en": "evening"
+                }
+            },
+            {
+                "word": "cùng nhau",
+                "pos": "adverb",
+                "translations": {
+                    "en": "together"
+                }
+            },
+            {
+                "word": "nấu",
+                "pos": "verb",
+                "translations": {
+                    "en": "to cook"
+                }
+            },
+            {
+                "word": "canh",
+                "pos": "noun",
+                "translations": {
+                    "en": "soup"
+                }
+            },
+            {
+                "word": "cá kho",
+                "pos": "noun",
+                "translations": {
+                    "en": "braised fish"
+                }
+            },
+            {
+                "word": "bữa tối",
+                "pos": "noun",
+                "translations": {
+                    "en": "dinner"
+                }
+            },
+            {
+                "word": "bài tập",
+                "pos": "noun",
+                "translations": {
+                    "en": "homework"
+                }
+            },
+            {
+                "word": "giúp",
+                "pos": "verb",
+                "translations": {
+                    "en": "to help"
+                }
+            },
+            {
+                "word": "yêu",
+                "pos": "verb",
+                "translations": {
+                    "en": "to love"
+                }
+            }
+        ]
+    },
+    {
+        "id": "vi-mot-ngay-mua",
+        "lang": "vi",
+        "level": "A1",
+        "title": "Một ngày mưa",
+        "titleTranslations": {
+            "en": "A Rainy Day"
+        },
+        "text": "Sáng nay trời mưa to. Nam không đi biển được. Nam ngồi ở nhà và đọc sách. Mười giờ, Lan gọi điện cho Nam. Lan hỏi: \"Anh đang làm gì vậy?\" Nam nói: \"Anh đang đọc sách. Trời mưa quá!\" Lan nói: \"Chiều nay em làm bánh. Anh đến nhà em ăn bánh nhé?\" Nam nói: \"Ừ, cảm ơn em!\" Buổi chiều, trời hết mưa. Nam mang ô và đi đến nhà Lan. Hai người ăn bánh, uống trà và nghe nhạc. Ngày mưa cũng vui.",
+        "vocabulary": [
+            {
+                "word": "mưa",
+                "pos": "noun",
+                "translations": {
+                    "en": "rain"
+                }
+            },
+            {
+                "word": "ngồi",
+                "pos": "verb",
+                "translations": {
+                    "en": "to sit"
+                }
+            },
+            {
+                "word": "đọc sách",
+                "pos": "verb",
+                "translations": {
+                    "en": "to read (a book)"
+                }
+            },
+            {
+                "word": "gọi điện",
+                "pos": "verb",
+                "translations": {
+                    "en": "to phone"
+                }
+            },
+            {
+                "word": "đang",
+                "pos": "particle",
+                "translations": {
+                    "en": "(doing) right now"
+                }
+            },
+            {
+                "word": "làm bánh",
+                "pos": "verb",
+                "translations": {
+                    "en": "to bake cakes"
+                }
+            },
+            {
+                "word": "buổi chiều",
+                "pos": "noun",
+                "translations": {
+                    "en": "afternoon"
+                }
+            },
+            {
+                "word": "hết",
+                "pos": "verb",
+                "translations": {
+                    "en": "to stop, to be over"
+                }
+            },
+            {
+                "word": "mang",
+                "pos": "verb",
+                "translations": {
+                    "en": "to bring, to carry"
+                }
+            },
+            {
+                "word": "ô",
+                "pos": "noun",
+                "translations": {
+                    "en": "umbrella"
+                }
+            },
+            {
+                "word": "trà",
+                "pos": "noun",
+                "translations": {
+                    "en": "tea"
+                }
+            },
+            {
+                "word": "nghe nhạc",
+                "pos": "verb",
+                "translations": {
+                    "en": "to listen to music"
+                }
+            }
+        ]
+    }
+]

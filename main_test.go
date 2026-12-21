@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -62,5 +63,31 @@ func TestLoadStoriesVietnamese(t *testing.T) {
 	}
 	if list[0].Lang != "vi" || list[0].Vocabulary[0].Translations["en"] != "to live" {
 		t.Errorf("unexpected story: %+v", list[0])
+	}
+}
+
+// Every vocabulary word (or listed form) must appear in its story's text.
+func TestVocabularyAppearsInText(t *testing.T) {
+	langs, err := loadLanguages(languagesFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := loadStories(storiesDir, langs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, st := range list {
+		text := strings.ToLower(st.Text)
+		for _, v := range st.Vocabulary {
+			forms := v.Forms
+			if len(forms) == 0 {
+				forms = []string{v.Word}
+			}
+			for _, f := range forms {
+				if !strings.Contains(text, strings.ToLower(f)) {
+					t.Errorf("%s: vocabulary %q not found in text", st.ID, f)
+				}
+			}
+		}
 	}
 }

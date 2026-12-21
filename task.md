@@ -43,6 +43,7 @@
 - [ ] More stories with translations
 - [x] Language-agnostic engine (sentence splitting, word checks, vocabulary, voices)
 - [x] Story language selector
+- [x] Vietnamese beginner stories
 - [ ] More languages and stories
 - [ ] Progress tracking / bookmarks
 - [ ] Offline mode
