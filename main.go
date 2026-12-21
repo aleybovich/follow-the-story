@@ -5,18 +5,23 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
-	"io"
 	"log"
 	"net/http"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"sort"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
 )
 
+// Story is one reading text. Lang is a BCP 47 code (e.g. "en", "vi") for the
+// language the story is written in. Translations maps a target language code
+// to a glossary of story-language words and their meanings.
 type Story struct {
+	ID           string                       `json:"id"`
 	Title        string                       `json:"title"`
 	Lang         string                       `json:"lang"`
 	Text         string                       `json:"text"`
@@ -36,41 +41,85 @@ var (
 	pageTemplates map[string]*template.Template
 )
 
-func loadStories() error {
-	file, err := os.Open("data/stories.json")
-	if err != nil {
-		return err
-	}
-	defer file.Close()
+// storiesDir holds one JSON file per story language, named <lang>.json
+// (e.g. en.json, vi.json). Each file is an array of stories in that language.
+const storiesDir = "data/stories"
 
-	bytes, err := io.ReadAll(file)
+func loadStories(dir string) ([]Story, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 	if err != nil {
-		return err
+		return nil, err
 	}
+	sort.Strings(files)
 
-	return json.Unmarshal(bytes, &stories)
+	var all []Story
+	seen := make(map[string]bool)
+	for _, file := range files {
+		fileLang := strings.TrimSuffix(filepath.Base(file), ".json")
+
+		data, err := os.ReadFile(file)
+		if err != nil {
+			return nil, err
+		}
+		var list []Story
+		if err := json.Unmarshal(data, &list); err != nil {
+			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+
+		for i := range list {
+			st := &list[i]
+			if st.Lang == "" {
+				st.Lang = fileLang
+			}
+			if st.Lang != fileLang {
+				return nil, fmt.Errorf("%s: story %q has lang %q, expected %q", file, st.ID, st.Lang, fileLang)
+			}
+			if st.ID == "" || st.Title == "" || strings.TrimSpace(st.Text) == "" {
+				return nil, fmt.Errorf("%s: story #%d needs id, title and text", file, i+1)
+			}
+			if seen[st.ID] {
+				return nil, fmt.Errorf("%s: duplicate story id %q", file, st.ID)
+			}
+			seen[st.ID] = true
+		}
+		all = append(all, list...)
+	}
+	if len(all) == 0 {
+		return nil, fmt.Errorf("no stories found in %s", dir)
+	}
+	return all, nil
 }
 
+// getStoriesHandler returns all stories, or only those in one language with
+// ?lang=xx.
 func getStoriesHandler(w http.ResponseWriter, r *http.Request) {
 	mu.RLock()
 	defer mu.RUnlock()
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(stories)
+	result := stories
+	if lang := r.URL.Query().Get("lang"); lang != "" {
+		result = []Story{}
+		for _, st := range stories {
+			if st.Lang == lang {
+				result = append(result, st)
+			}
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	json.NewEncoder(w).Encode(result)
 }
 
 func getStoryHandler(w http.ResponseWriter, r *http.Request) {
 	mu.RLock()
 	defer mu.RUnlock()
 
-	// Extract title from URL path
-	// Assuming /stories/{title}
-	path := r.URL.Path
-	title := filepath.Base(path)
+	// Path is /stories/{id}
+	id := strings.TrimPrefix(r.URL.Path, "/stories/")
 
 	for _, story := range stories {
-		if story.Title == title {
-			w.Header().Set("Content-Type", "application/json")
+		if story.ID == id {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
 			json.NewEncoder(w).Encode(story)
 			return
 		}
@@ -117,9 +166,11 @@ func main() {
 		pageTemplates[page] = tmpl
 	}
 
-	if err := loadStories(); err != nil {
+	loaded, err := loadStories(storiesDir)
+	if err != nil {
 		log.Fatalf("Failed to load stories: %v", err)
 	}
+	stories = loaded
 
 	// Serve static assets (CSS, JS, images)
 	fs := http.FileServer(http.Dir("./html"))
@@ -161,7 +212,7 @@ func main() {
 	}()
 
 	fmt.Printf("Server starting on port %s...\n", port)
-	fmt.Printf("Open http://localhost:%s/play.html to play\n", port)
+	fmt.Printf("Open http://localhost:%s/ to play\n", port)
 	if err := server.ListenAndServe(); err != http.ErrServerClosed {
 		log.Fatal(err)
 	}
