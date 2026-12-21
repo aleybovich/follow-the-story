@@ -115,9 +115,22 @@ func TestStoryTextFormat(t *testing.T) {
 		}
 		for i, line := range strings.Split(text, "\n") {
 			body := strings.TrimPrefix(line, "\t")
+			if body != line && !strings.ContainsAny(firstRune(body), dialogueOpeners) {
+				t.Errorf("%s line %d: only lines that open with spoken words (a quote or dash) are indented: %q", st.ID, i+1, line)
+			}
 			if strings.Contains(body, "\t") || body != strings.TrimSpace(body) {
 				t.Errorf("%s line %d: tabs only at the start, no stray spaces: %q", st.ID, i+1, line)
 			}
 		}
 	}
+}
+
+// Characters that open spoken words: quotes and dialogue dashes.
+const dialogueOpeners = "\"“„«'‘—–-"
+
+func firstRune(s string) string {
+	for _, r := range s {
+		return string(r)
+	}
+	return ""
 }

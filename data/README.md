@@ -28,10 +28,12 @@ Story `text` is plain text (no HTML) with a simple layout:
 
 - a blank line (`\n\n`) starts a new paragraph
 - a single `\n` starts a new line in the same paragraph
-- a `\t` at the start of a line indents it, for dialogue
+- a `\t` at the start of a line indents it; use it only for a line that opens
+  with the spoken words (a quote or a dialogue dash), not for one that opens
+  with narration like `Lan nói: "..."`
 
 ```json
-"text": "Ở biển, Nam gặp một cô gái.\n\n\tLan nói: \"Chào anh!\"\n\tNam cười và nói: \"Anh khỏe.\""
+"text": "Mia walks outside and calls,\n\t“Lulu! Lulu!”\n\nLan nói: \"Chào anh!\"\nNam cười và nói: \"Anh khỏe.\""
 ```
 
 Sentences never cross a line break; the layout whitespace is never read aloud
