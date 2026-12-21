@@ -6,8 +6,17 @@ import (
 	"testing"
 )
 
-func TestLoadStoriesFromRepoData(t *testing.T) {
-	list, err := loadStories(storiesDir)
+var testLangs = []Language{
+	{Code: "en", Name: "English", NativeName: "English", Dir: "ltr"},
+	{Code: "vi", Name: "Vietnamese", NativeName: "Tiếng Việt", Dir: "ltr"},
+}
+
+func TestLoadRepoData(t *testing.T) {
+	langs, err := loadLanguages(languagesFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := loadStories(storiesDir, langs)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -16,34 +25,42 @@ func TestLoadStoriesFromRepoData(t *testing.T) {
 	}
 }
 
+func writeStories(t *testing.T, name, body string) string {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func TestLoadStoriesRejectsBadData(t *testing.T) {
 	cases := map[string]string{
-		"wrong lang":   `[{"id":"a","title":"A","lang":"vi","text":"x"}]`,
-		"missing id":   `[{"title":"A","text":"x"}]`,
-		"duplicate id": `[{"id":"a","title":"A","text":"x"},{"id":"a","title":"B","text":"y"}]`,
+		"wrong lang":         `[{"id":"a","title":"A","lang":"vi","text":"x"}]`,
+		"missing id":         `[{"title":"A","text":"x"}]`,
+		"duplicate id":       `[{"id":"a","title":"A","text":"x"},{"id":"a","title":"B","text":"y"}]`,
+		"unknown vocab lang": `[{"id":"a","title":"A","text":"x","vocabulary":[{"word":"x","translations":{"ru":"икс"}}]}]`,
+		"empty vocab entry":  `[{"id":"a","title":"A","text":"x","vocabulary":[{"word":"x"}]}]`,
+		"unknown title lang": `[{"id":"a","title":"A","text":"x","titleTranslations":{"fr":"A"}}]`,
 	}
 	for name, body := range cases {
-		dir := t.TempDir()
-		if err := os.WriteFile(filepath.Join(dir, "en.json"), []byte(body), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		if _, err := loadStories(dir); err == nil {
+		if _, err := loadStories(writeStories(t, "en.json", body), testLangs); err == nil {
 			t.Errorf("%s: expected an error", name)
 		}
 	}
+	if _, err := loadStories(writeStories(t, "fr.json", `[{"id":"a","title":"A","text":"x"}]`), testLangs); err == nil {
+		t.Error("unknown story language: expected an error")
+	}
 }
 
-func TestLoadStoriesDefaultsLangFromFileName(t *testing.T) {
-	dir := t.TempDir()
-	body := `[{"id":"vi-a","title":"Một ngày vui","text":"Nam sống ở Đà Nẵng."}]`
-	if err := os.WriteFile(filepath.Join(dir, "vi.json"), []byte(body), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	list, err := loadStories(dir)
+func TestLoadStoriesVietnamese(t *testing.T) {
+	body := `[{"id":"vi-a","title":"Một ngày vui","titleTranslations":{"en":"A Happy Day"},
+		"text":"Nam sống ở Đà Nẵng.","vocabulary":[{"word":"sống","translations":{"en":"to live"}}]}]`
+	list, err := loadStories(writeStories(t, "vi.json", body), testLangs)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if list[0].Lang != "vi" {
-		t.Errorf("lang = %q, want vi", list[0].Lang)
+	if list[0].Lang != "vi" || list[0].Vocabulary[0].Translations["en"] != "to live" {
+		t.Errorf("unexpected story: %+v", list[0])
 	}
 }

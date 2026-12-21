@@ -1,10 +1,3 @@
-// Helper function to parse text into sentence chunks
-function parseChunks(text) {
-    const regex = /[^.?!]+[.?!]?/g;
-    const matches = text.match(regex);
-    return matches ? matches.map(c => c.trim()).filter(c => c.length > 0) : [];
-}
-
 class StoryPlayer {
     constructor(ui) {
         this.ui = ui;
@@ -15,7 +8,8 @@ class StoryPlayer {
         this.chunks = [];
         this.chunkEnded = false;
         this.pauseTimeout = null;
-        this.originalStoryText = this.ui.storyEl.innerText.trim();
+        this.story = null;
+        this.originalStoryText = '';
         this.playOnce = false;
         this.currentUtterance = null;
 
@@ -31,9 +25,13 @@ class StoryPlayer {
         this.fetchStories();
     }
 
+    get lang() {
+        return this.story ? this.story.lang : '';
+    }
+
     populateVoices() {
         this.voices = speechSynthesis.getVoices();
-        this.ui.updateVoiceList(this.voices);
+        this.ui.updateVoiceList(this.voices, this.lang);
     }
 
     async fetchStories() {
@@ -44,10 +42,10 @@ class StoryPlayer {
             // Load saved story or first story
             if (stories.length > 0) {
                 const savedStory = AppConfig.getCurrentStory();
-                if (savedStory && stories.some(s => s.title === savedStory)) {
+                if (savedStory && stories.some(s => s.id === savedStory)) {
                     this.loadStory(savedStory);
                 } else {
-                    this.loadStory(stories[0].title);
+                    this.loadStory(stories[0].id);
                 }
             }
         } catch (error) {
@@ -55,12 +53,12 @@ class StoryPlayer {
         }
     }
 
-    async loadStory(title) {
+    async loadStory(id) {
         try {
             // Stop current playback
             this.stop();
 
-            const response = await fetch(`/stories/${encodeURIComponent(title)}`);
+            const response = await fetch(`/stories/${encodeURIComponent(id)}`);
             if (!response.ok) throw new Error('Failed to fetch story');
             const story = await response.json();
 
@@ -68,12 +66,13 @@ class StoryPlayer {
             this.originalStoryText = story.text;
 
             this.ui.resetStoryText(this.originalStoryText, this.story);
+            this.ui.updateVoiceList(this.voices, story.lang);
 
             // Update dropdown selection if needed (e.g. initial load)
-            this.ui.storySelect.value = story.title;
+            this.ui.storySelect.value = story.id;
 
             // Save current story
-            AppConfig.setCurrentStory(story.title);
+            AppConfig.setCurrentStory(story.id);
         } catch (error) {
             console.error('Error loading story:', error);
         }
@@ -81,7 +80,7 @@ class StoryPlayer {
 
     play(voiceName, rate, pauseMs) {
         // Parse story into chunks
-        this.chunks = parseChunks(this.originalStoryText);
+        this.chunks = parseChunks(this.originalStoryText, this.lang);
         this.currentChunkIndex = 0;
         this.isPlaying = true;
         this.isPaused = false;
@@ -162,12 +161,8 @@ class StoryPlayer {
         this.ui.highlightChunk(this.currentChunkIndex);
         this.ui.updateProgress((this.currentChunkIndex / this.chunks.length) * 100);
 
-        const utter = new SpeechSynthesisUtterance(chunk);
+        const utter = makeUtterance(chunk, this.lang, this.voices, voiceName, rate);
         this.currentUtterance = utter;
-
-        const voice = this.voices.find(v => v.name === voiceName);
-        if (voice) utter.voice = voice;
-        utter.rate = rate;
 
         utter.onend = () => {
             this.chunkEnded = true;
@@ -208,7 +203,7 @@ class StoryPlayer {
 
         // If we haven't parsed chunks yet (e.g. stopped state), parse them now
         if (this.chunks.length === 0) {
-            this.chunks = parseChunks(this.originalStoryText);
+            this.chunks = parseChunks(this.originalStoryText, this.lang);
         }
 
         if (index >= 0 && index < this.chunks.length) {
@@ -243,6 +238,9 @@ class UI {
         this.progressBarWrapper = document.querySelector(".progress-bar-wrapper");
         this.followToggle = document.getElementById("followToggle");
         this.storySelect = document.getElementById("storySelect");
+        this.stopBtnText = document.getElementById("stopBtnText");
+        this.storyLang = '';
+        this.controlsState = 'stopped';
 
         this.setupEventListeners();
         this.loadSettings();
@@ -271,76 +269,57 @@ class UI {
         });
 
         this.storySelect.addEventListener('change', (e) => {
-            const event = new CustomEvent('storySelected', { detail: { title: e.target.value } });
+            const event = new CustomEvent('storySelected', { detail: { id: e.target.value } });
             document.dispatchEvent(event);
             this.saveSettings();
         });
 
         this.voiceSelect.addEventListener('change', () => {
-            this.saveSettings();
+            if (this.storyLang) AppConfig.setVoiceFor(this.storyLang, this.voiceSelect.value);
+        });
+
+        // Hide vocabulary tooltips when clicking anywhere else
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.translatable')) {
+                document.querySelectorAll('.translatable.show-translation').forEach(el => {
+                    el.classList.remove('show-translation');
+                });
+            }
         });
     }
 
-    updateVoiceList(voices) {
-        this.voiceSelect.innerHTML = '';
-        const englishVoices = voices.filter(v => v.lang.startsWith('en'));
-        const otherVoices = voices.filter(v => !v.lang.startsWith('en'));
-
-        if (englishVoices.length > 0) {
-            const engGroup = document.createElement('optgroup');
-            engGroup.label = 'English Voices';
-            englishVoices.forEach(v => {
-                const option = document.createElement('option');
-                option.value = v.name;
-                option.textContent = `${v.name} (${v.lang})`;
-                engGroup.appendChild(option);
-            });
-            this.voiceSelect.appendChild(engGroup);
-        }
-
-        if (otherVoices.length > 0) {
-            const otherGroup = document.createElement('optgroup');
-            otherGroup.label = 'Other Voices';
-            otherVoices.forEach(v => {
-                const option = document.createElement('option');
-                option.value = v.name;
-                option.textContent = `${v.name} (${v.lang})`;
-                otherGroup.appendChild(option);
-            });
-            this.voiceSelect.appendChild(otherGroup);
-        }
-
-        // Restore selected voice if available
-        const settings = AppConfig.getSettings();
-        if (settings.voiceName) {
-            this.voiceSelect.value = settings.voiceName;
-        }
+    updateVoiceList(voices, storyLang) {
+        this.storyLang = storyLang;
+        if (!storyLang) return;
+        fillVoiceSelect(this.voiceSelect, voices, storyLang, AppConfig.getVoiceFor(storyLang));
     }
 
     updateStoryList(stories) {
         this.storySelect.innerHTML = '';
         stories.forEach(story => {
             const option = document.createElement('option');
-            option.value = story.title;
+            option.value = story.id;
             option.textContent = story.title;
             this.storySelect.appendChild(option);
         });
     }
 
     setControlsState(state) {
+        this.controlsState = state;
+        if (this.stopBtnText) this.stopBtnText.textContent = t('stop_btn');
         if (state === 'playing') {
             this.playBtnIcon.innerHTML = '<i class="fa-solid fa-pause"></i>';
-            this.playBtnText.textContent = 'Pause';
+            this.playBtnText.textContent = t('pause_btn');
             this.playBtn.className = 'button is-warning is-large';
             this.stopBtn.disabled = false;
         } else if (state === 'paused') {
             this.playBtnIcon.innerHTML = '<i class="fa-solid fa-play-pause"></i>';
-            this.playBtnText.textContent = 'Resume';
+            this.playBtnText.textContent = t('resume_btn');
             this.playBtn.className = 'button is-info is-large';
             this.stopBtn.disabled = false;
         } else if (state === 'stopped') {
             this.playBtnIcon.innerHTML = '<i class="fa-solid fa-play"></i>';
-            this.playBtnText.textContent = 'Play';
+            this.playBtnText.textContent = t('play_btn');
             this.playBtn.className = 'button is-success is-large';
             this.stopBtn.disabled = true;
         }
@@ -393,73 +372,49 @@ class UI {
     }
 
     resetStoryText(originalText, storyData) {
-        // Re-chunk for display to match playback chunks
-        const chunks = parseChunks(originalText);
+        const lang = storyData ? storyData.lang : '';
+        // Same chunking as playback, so highlights line up
+        const chunks = parseChunks(originalText, lang);
+        // Vocabulary meanings in the learner's (interface) language
+        const vocab = vocabularyFor(storyData, window.APP_LANG);
 
-        // Get translations for current language
-        // Story translations may use short codes (en, vi) or full locale (en-US, vi-VN)
-        const appLang = window.APP_LANG;
-        const shortLang = appLang.split('-')[0];
-        const storyTranslations = storyData && storyData.translations;
-        const translations = (storyTranslations && (storyTranslations[appLang] || storyTranslations[shortLang])) || {};
-
+        setTextLang(this.storyEl, lang);
         this.storyEl.innerHTML = '';
         chunks.forEach((chunk, index) => {
             const span = document.createElement('span');
             span.classList.add('story-chunk');
 
-            // Process chunk for translations
-            if (Object.keys(translations).length > 0) {
-                let processedChunk = chunk;
-                // Sort keys by length descending to avoid partial matches
-                const sortedKeys = Object.keys(translations).sort((a, b) => b.length - a.length);
-
-                sortedKeys.forEach(word => {
-                    const translation = translations[word];
-                    // Case insensitive replacement, word boundary check
-                    const wordRegex = new RegExp(`\\b(${word})\\b`, 'gi');
-                    processedChunk = processedChunk.replace(wordRegex, (match) => {
-                        return `<span class="translatable" data-translation="${translation}">${match}<span class="translation-tooltip">${translation}</span></span>`;
-                    });
+            segmentVocabulary(chunk, vocab).forEach(seg => {
+                if (!seg.translation) {
+                    span.appendChild(document.createTextNode(seg.text));
+                    return;
+                }
+                const word = document.createElement('span');
+                word.className = 'translatable';
+                word.dataset.translation = seg.translation;
+                word.appendChild(document.createTextNode(seg.text));
+                const tip = document.createElement('span');
+                tip.className = 'translation-tooltip';
+                tip.textContent = seg.translation;
+                tip.lang = window.APP_LANG;
+                word.appendChild(tip);
+                word.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation(); // Prevent sentence playback
+                    this.toggleTranslation(word);
                 });
-                span.innerHTML = processedChunk;
-            } else {
-                span.textContent = chunk;
-            }
+                span.appendChild(word);
+            });
 
-            // Re-attach sentence click listener
+            // Clicking a sentence plays just that sentence
             span.addEventListener('click', (e) => {
-                // If the click originated from a translatable element interaction (like a tooltip toggle), maybe we stop?
-                // But right click is contextmenu. Long press is touchstart/end.
-                // Normal click is play.
-                // Only dispatch chunkClicked if the click wasn't on a translatable element
                 if (!e.target.closest('.translatable')) {
-                    const event = new CustomEvent('chunkClicked', { detail: { index } });
-                    document.dispatchEvent(event);
+                    document.dispatchEvent(new CustomEvent('chunkClicked', { detail: { index } }));
                 }
             });
 
             this.storyEl.appendChild(span);
             this.storyEl.appendChild(document.createTextNode(' '));
-        });
-
-        // Attach listeners for translations
-        const translatables = this.storyEl.querySelectorAll('.translatable');
-        translatables.forEach(el => {
-            el.addEventListener('click', (e) => {
-                e.preventDefault();
-                e.stopPropagation(); // Prevent sentence playback
-                this.toggleTranslation(el);
-            });
-        });
-
-        // Hide tooltips when clicking anywhere else
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.translatable')) {
-                document.querySelectorAll('.translatable.show-translation').forEach(el => {
-                    el.classList.remove('show-translation');
-                });
-            }
         });
     }
 
@@ -528,7 +483,6 @@ class UI {
 
     saveSettings() {
         const settings = {
-            voiceName: this.voiceSelect.value,
             rate: parseFloat(this.rateSlider.value),
             pauseMs: parseInt(this.pauseSlider.value),
             followToggle: this.followToggle.checked
@@ -570,7 +524,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('storySelected', (e) => {
-        player.loadStory(e.detail.title);
+        player.loadStory(e.detail.id);
+    });
+
+    // Interface language changed: relabel controls and voices, and show
+    // vocabulary meanings in the new language
+    document.addEventListener('appLanguageChanged', () => {
+        ui.setControlsState(ui.controlsState);
+        ui.updateVoiceList(player.voices, player.lang);
+        if (player.story && !player.isPlaying) {
+            ui.resetStoryText(player.originalStoryText, player.story);
+        }
     });
 
     document.addEventListener('chunkClicked', (e) => {
@@ -595,6 +559,4 @@ document.addEventListener('DOMContentLoaded', () => {
         player.stop();
     });
 
-    // Initial setup of story text
-    // ui.resetStoryText(player.originalStoryText); // Removed as it's now handled by fetchStories -> loadStory
 });

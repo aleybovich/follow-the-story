@@ -29,7 +29,14 @@ const translations = {
         listen_btn: "Listen",
         check_btn: "Check",
         next_btn: "Next",
-        practice_placeholder: "Type what you hear..."
+        practice_placeholder: "Type what you hear...",
+        stop_btn: "Stop",
+        play_btn: "Play",
+        pause_btn: "Pause",
+        resume_btn: "Resume",
+        voices_story_lang: "Voices for this story",
+        voices_other: "Other voices",
+        practice_complete: "🎉 Congratulations! You completed the story!"
     },
     'vi-VN': {
         // Help Page
@@ -61,7 +68,14 @@ const translations = {
         listen_btn: "Nghe",
         check_btn: "Kiểm tra",
         next_btn: "Tiếp",
-        practice_placeholder: "Nhập những gì bạn nghe..."
+        practice_placeholder: "Nhập những gì bạn nghe...",
+        stop_btn: "Dừng",
+        play_btn: "Phát",
+        pause_btn: "Tạm dừng",
+        resume_btn: "Tiếp tục",
+        voices_story_lang: "Giọng đọc cho truyện này",
+        voices_other: "Giọng đọc khác",
+        practice_complete: "🎉 Chúc mừng! Bạn đã hoàn thành câu chuyện!"
     },
     'es-ES': {
         // Help Page
@@ -93,8 +107,21 @@ const translations = {
         listen_btn: "Escuchar",
         check_btn: "Verificar",
         next_btn: "Siguiente",
-        practice_placeholder: "Escribe lo que escuchas..."
+        practice_placeholder: "Escribe lo que escuchas...",
+        stop_btn: "Detener",
+        play_btn: "Reproducir",
+        pause_btn: "Pausar",
+        resume_btn: "Reanudar",
+        voices_story_lang: "Voces para esta historia",
+        voices_other: "Otras voces",
+        practice_complete: "🎉 ¡Felicidades! ¡Completaste la historia!"
     }
+}
+
+// Interface string for the current app language, falling back to English
+function t(key) {
+    const lang = window.APP_LANG;
+    return (translations[lang] && translations[lang][key]) || translations['en-US'][key] || key;
 }
 
 // Apply translations to DOM (does not save)
@@ -108,6 +135,15 @@ function applyLanguage(lang) {
             el.innerHTML = ""
         }
     });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (translations[lang] && translations[lang][key]) {
+            el.placeholder = translations[lang][key];
+        }
+    });
+
+    document.dispatchEvent(new CustomEvent('appLanguageChanged', { detail: { lang } }));
 
     // Update dropdown to reflect current language
     const langSelect = document.getElementById('langSelect');

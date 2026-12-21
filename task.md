@@ -41,6 +41,8 @@
 ## Pending / Future Ideas
 
 - [ ] More stories with translations
-- [ ] Additional language support
+- [x] Language-agnostic engine (sentence splitting, word checks, vocabulary, voices)
+- [ ] Story language selector
+- [ ] More languages and stories
 - [ ] Progress tracking / bookmarks
 - [ ] Offline mode

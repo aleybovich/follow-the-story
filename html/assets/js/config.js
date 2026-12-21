@@ -22,7 +22,7 @@
 
     // Settings object - loaded immediately
     const defaultSettings = {
-        voiceName: '',
+        voiceByLang: {}, // story language -> chosen voice name
         rate: 0.8,
         pauseMs: 300,
         followToggle: true
@@ -35,7 +35,7 @@
         window.APP_SETTINGS = defaultSettings;
     }
 
-    // Current story
+    // Current story id
     window.APP_STORY = localStorage.getItem('app-story') || '';
 
     // AppConfig object for stories caching and settings management
@@ -71,10 +71,10 @@
             }
         },
 
-        // Save current story
-        setCurrentStory(title) {
-            window.APP_STORY = title;
-            localStorage.setItem('app-story', title);
+        // Save current story (by id)
+        setCurrentStory(id) {
+            window.APP_STORY = id;
+            localStorage.setItem('app-story', id);
         },
 
         // Get current story
@@ -91,6 +91,16 @@
         // Get settings
         getSettings() {
             return window.APP_SETTINGS;
+        },
+
+        // Voice chosen for a story language (voices are per language)
+        getVoiceFor(lang) {
+            return (window.APP_SETTINGS.voiceByLang || {})[lang] || '';
+        },
+
+        setVoiceFor(lang, voiceName) {
+            const voiceByLang = { ...(window.APP_SETTINGS.voiceByLang || {}), [lang]: voiceName };
+            this.saveSettings({ voiceByLang });
         },
 
         // Save language

@@ -1,80 +1,162 @@
 [
     {
         "id": "en-the-lost-cat",
-        "title": "The Lost Cat",
         "lang": "en",
+        "title": "The Lost Cat",
         "text": "Mia has a small cat. The cat's name is Lulu. One morning, Mia cannot find Lulu. She looks under the bed. She looks in the kitchen. She looks in the garden. But Lulu is not there. Mia feels worried. She walks outside and calls, “Lulu! Lulu!” After a few minutes, Mia hears a soft sound. It is a meow. She follows the sound. Lulu is sitting inside a big box near the door. Mia laughs and picks her up. She takes Lulu home and gives her food. They are both happy.",
-        "translations": {
-            "vi": {
-                "morning": "buổi sáng",
-                "kitchen": "nhà bếp",
-                "garden": "khu vườn",
-                "worried": "lo lắng",
-                "outside": "bên ngoài",
-                "sound": "âm thanh",
-                "follows": "đi theo",
-                "inside": "bên trong",
-                "laughs": "cười",
-                "happy": "hạnh phúc"
+        "vocabulary": [
+            {
+                "word": "morning",
+                "translations": {
+                    "vi": "buổi sáng",
+                    "es": "mañana"
+                }
             },
-            "es": {
-                "morning": "mañana",
-                "kitchen": "cocina",
-                "garden": "jardín",
-                "worried": "preocupada",
-                "outside": "afuera",
-                "sound": "sonido",
-                "follows": "sigue",
-                "inside": "dentro",
-                "laughs": "ríe",
-                "happy": "feliz"
+            {
+                "word": "kitchen",
+                "translations": {
+                    "vi": "nhà bếp",
+                    "es": "cocina"
+                }
+            },
+            {
+                "word": "garden",
+                "translations": {
+                    "vi": "khu vườn",
+                    "es": "jardín"
+                }
+            },
+            {
+                "word": "worried",
+                "translations": {
+                    "vi": "lo lắng",
+                    "es": "preocupada"
+                }
+            },
+            {
+                "word": "outside",
+                "translations": {
+                    "vi": "bên ngoài",
+                    "es": "afuera"
+                }
+            },
+            {
+                "word": "sound",
+                "translations": {
+                    "vi": "âm thanh",
+                    "es": "sonido"
+                }
+            },
+            {
+                "word": "follows",
+                "translations": {
+                    "vi": "đi theo",
+                    "es": "sigue"
+                }
+            },
+            {
+                "word": "inside",
+                "translations": {
+                    "vi": "bên trong",
+                    "es": "dentro"
+                }
+            },
+            {
+                "word": "laughs",
+                "translations": {
+                    "vi": "cười",
+                    "es": "ríe"
+                }
+            },
+            {
+                "word": "happy",
+                "translations": {
+                    "vi": "hạnh phúc",
+                    "es": "feliz"
+                }
             }
-        }
+        ]
     },
     {
         "id": "en-a-day-at-the-park",
-        "title": "A Day at the Park",
         "lang": "en",
+        "title": "A Day at the Park",
         "text": "Tom goes to the park on Saturday morning. The sun is warm and the sky is blue. Tom brings a ball and a bottle of water. At the park, he sees two children playing. They smile at him. Tom smiles back. They all play with the ball together. They run, jump, and laugh. After a while, they sit on a bench to rest. They drink water and talk about school. When it is time to go home, Tom says he had fun. He walks home feeling happy.",
-        "translations": {
-            "vi": {
-                "park": "công viên",
-                "Saturday": "thứ bảy",
-                "warm": "ấm áp",
-                "bottle": "cái chai",
-                "children": "trẻ em",
-                "together": "cùng nhau",
-                "bench": "ghế dài",
-                "rest": "nghỉ ngơi"
+        "vocabulary": [
+            {
+                "word": "park",
+                "translations": {
+                    "vi": "công viên",
+                    "es": "parque"
+                }
             },
-            "es": {
-                "park": "parque",
-                "Saturday": "sábado",
-                "warm": "cálido",
-                "bottle": "botella",
-                "children": "niños",
-                "together": "juntos",
-                "bench": "banco",
-                "rest": "descansar"
+            {
+                "word": "Saturday",
+                "translations": {
+                    "vi": "thứ bảy",
+                    "es": "sábado"
+                }
+            },
+            {
+                "word": "warm",
+                "translations": {
+                    "vi": "ấm áp",
+                    "es": "cálido"
+                }
+            },
+            {
+                "word": "bottle",
+                "translations": {
+                    "vi": "cái chai",
+                    "es": "botella"
+                }
+            },
+            {
+                "word": "children",
+                "translations": {
+                    "vi": "trẻ em",
+                    "es": "niños"
+                }
+            },
+            {
+                "word": "together",
+                "translations": {
+                    "vi": "cùng nhau",
+                    "es": "juntos"
+                }
+            },
+            {
+                "word": "bench",
+                "translations": {
+                    "vi": "ghế dài",
+                    "es": "banco"
+                }
+            },
+            {
+                "word": "rest",
+                "translations": {
+                    "vi": "nghỉ ngơi",
+                    "es": "descansar"
+                }
             }
-        }
+        ]
     },
     {
         "id": "en-the-rainy-morning",
-        "title": "The Rainy Morning",
         "lang": "en",
+        "title": "The Rainy Morning",
         "text": "It is Monday morning. Anna wakes up and hears rain outside. She opens her window a little. The air is cool and fresh. Anna puts on her jacket and takes her umbrella. She walks to the bus stop. The bus arrives and Anna sits near the window. She watches raindrops slide down the glass. At school, her friend Lisa says Anna is wet. Anna laughs. The rain stops later in the day. The sun comes out and Anna walks home enjoying the clean air."
     },
     {
         "id": "en-the-new-student",
-        "title": "The New Student",
         "lang": "en",
+        "title": "The New Student",
         "text": "A new student joins the class today. His name is Daniel. He is quiet at first. He sits at his desk and looks around. During break, a girl named Rosa asks him if he wants to play. Daniel says yes. They play a simple ball game and soon other children join. Daniel starts to smile. After class, Daniel thanks Rosa for talking to him. She says they can play again tomorrow. Daniel goes home feeling welcome and happy."
     },
     {
         "id": "en-the-little-garden",
-        "title": "The Little Garden",
         "lang": "en",
+        "title": "The Little Garden",
         "text": "Sara has a small garden behind her house. She grows tomatoes, carrots, and flowers. Every morning, she waters the plants and pulls out small weeds. One day, Sara sees a red tomato that is ready. She picks it and washes it. The tomato tastes sweet and fresh. Her mother says Sara takes good care of her plants. Sara likes watching them grow. Each week the garden becomes bigger, and she feels proud of her work."
     }
 ]

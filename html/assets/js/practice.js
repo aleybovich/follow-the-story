@@ -36,7 +36,7 @@ class PracticePlayer {
             this.storySelect.innerHTML = '';
             stories.forEach(story => {
                 const option = document.createElement('option');
-                option.value = story.title;
+                option.value = story.id;
                 option.textContent = story.title;
                 this.storySelect.appendChild(option);
             });
@@ -44,11 +44,11 @@ class PracticePlayer {
             // Load saved story or first story
             if (stories.length > 0) {
                 const savedStory = AppConfig.getCurrentStory();
-                if (savedStory && stories.some(s => s.title === savedStory)) {
+                if (savedStory && stories.some(s => s.id === savedStory)) {
                     this.storySelect.value = savedStory;
                     this.loadStory(savedStory);
                 } else {
-                    this.loadStory(stories[0].title);
+                    this.loadStory(stories[0].id);
                 }
             }
         } catch (error) {
@@ -56,17 +56,25 @@ class PracticePlayer {
         }
     }
 
-    async loadStory(title) {
+    get lang() {
+        return this.currentStory ? this.currentStory.lang : '';
+    }
+
+    async loadStory(id) {
         try {
-            const response = await fetch(`/stories/${encodeURIComponent(title)}`);
+            const response = await fetch(`/stories/${encodeURIComponent(id)}`);
+            if (!response.ok) throw new Error('Failed to fetch story');
             const story = await response.json();
 
             this.currentStory = story;
 
-            // Chunk the story text into sentences
-            const regex = /[^.?!]+[.?!]?/g;
-            const matches = story.text.match(regex);
-            this.chunks = matches ? matches.map(c => c.trim()).filter(c => c.length > 0) : [];
+            // Chunk the story text into sentences, using the story's language rules
+            this.chunks = parseChunks(story.text, story.lang);
+
+            // Typing happens in the story language (keyboard and spell-check hints)
+            setTextLang(this.userInput, story.lang);
+            setTextLang(this.feedbackText, story.lang);
+            this.updateVoiceList();
 
             this.currentChunkIndex = 0;
             this.updateProgress();
@@ -74,7 +82,7 @@ class PracticePlayer {
             // Don't auto-play - wait for user to click Listen
 
             // Save current story
-            AppConfig.setCurrentStory(story.title);
+            AppConfig.setCurrentStory(story.id);
         } catch (error) {
             console.error('Failed to load story:', error);
         }
@@ -88,16 +96,7 @@ class PracticePlayer {
                     // Voices not ready yet, wait for event
                     return;
                 }
-                const englishVoices = this.voices.filter(v => v.lang.startsWith('en'));
-
-                this.voiceSelect.innerHTML = '';
-                englishVoices.forEach(voice => {
-                    const option = document.createElement('option');
-                    option.value = voice.name;
-                    option.textContent = `${voice.name} (${voice.lang})`;
-                    this.voiceSelect.appendChild(option);
-                });
-
+                this.updateVoiceList();
                 resolve();
             };
 
@@ -111,22 +110,22 @@ class PracticePlayer {
         });
     }
 
+    // Voices for the current story's language first, with the saved choice for it
+    updateVoiceList() {
+        if (!this.lang) return;
+        fillVoiceSelect(this.voiceSelect, this.voices, this.lang, AppConfig.getVoiceFor(this.lang));
+    }
+
     loadSettings() {
         const settings = AppConfig.getSettings();
         if (settings.rate) {
             this.rateSlider.value = settings.rate;
             this.rateValue.textContent = parseFloat(settings.rate).toFixed(2) + 'x';
         }
-        if (settings.voiceName) {
-            this.voiceSelect.value = settings.voiceName;
-        }
     }
 
     saveSettings() {
-        AppConfig.saveSettings({
-            voiceName: this.voiceSelect.value,
-            rate: parseFloat(this.rateSlider.value)
-        });
+        AppConfig.saveSettings({ rate: parseFloat(this.rateSlider.value) });
     }
 
     bindEvents() {
@@ -145,7 +144,11 @@ class PracticePlayer {
             this.saveSettings();
         });
 
-        this.voiceSelect.addEventListener('change', () => this.saveSettings());
+        this.voiceSelect.addEventListener('change', () => {
+            if (this.lang) AppConfig.setVoiceFor(this.lang, this.voiceSelect.value);
+        });
+
+        document.addEventListener('appLanguageChanged', () => this.updateVoiceList());
 
         // Enter key to check
         this.userInput.addEventListener('keydown', (e) => {
@@ -166,13 +169,8 @@ class PracticePlayer {
         speechSynthesis.cancel();
         this.playBtn.disabled = true;
 
-        const utterance = new SpeechSynthesisUtterance(this.chunks[this.currentChunkIndex]);
-        utterance.rate = parseFloat(this.rateSlider.value);
-
-        const selectedVoice = this.voices.find(v => v.name === this.voiceSelect.value);
-        if (selectedVoice) {
-            utterance.voice = selectedVoice;
-        }
+        const utterance = makeUtterance(this.chunks[this.currentChunkIndex], this.lang,
+            this.voices, this.voiceSelect.value, parseFloat(this.rateSlider.value));
 
         utterance.onend = () => {
             this.playBtn.disabled = false;
@@ -187,8 +185,8 @@ class PracticePlayer {
         const correctText = this.chunks[this.currentChunkIndex];
 
         // Compare words
-        const userWords = userText.split(/\s+/).filter(w => w.length > 0);
-        const correctWords = correctText.split(/\s+/).filter(w => w.length > 0);
+        const userWords = splitWords(userText);
+        const correctWords = splitWords(correctText);
 
         // Build highlighted feedback
         let feedbackHtml = '';
@@ -196,12 +194,12 @@ class PracticePlayer {
 
         correctWords.forEach((correctWord, i) => {
             const userWord = userWords[i] || '';
-            const isCorrect = this.normalizeWord(userWord) === this.normalizeWord(correctWord);
+            const isCorrect = normalizeWord(userWord, this.lang) === normalizeWord(correctWord, this.lang);
 
             if (isCorrect) {
-                feedbackHtml += `<span class="word-correct">${correctWord}</span> `;
+                feedbackHtml += `<span class="word-correct">${escapeHtml(correctWord)}</span> `;
             } else {
-                feedbackHtml += `<span class="word-incorrect">${correctWord}</span> `;
+                feedbackHtml += `<span class="word-incorrect">${escapeHtml(correctWord)}</span> `;
                 allCorrect = false;
             }
         });
@@ -209,7 +207,7 @@ class PracticePlayer {
         // Show extra words user typed
         if (userWords.length > correctWords.length) {
             for (let i = correctWords.length; i < userWords.length; i++) {
-                feedbackHtml += `<span class="word-extra">${userWords[i]}</span> `;
+                feedbackHtml += `<span class="word-extra">${escapeHtml(userWords[i])}</span> `;
             }
             allCorrect = false;
         }
@@ -225,17 +223,15 @@ class PracticePlayer {
         this.nextBtn.style.display = '';
     }
 
-    normalizeWord(word) {
-        // Remove punctuation and lowercase for comparison
-        return word.toLowerCase().replace(/[^a-z0-9]/g, '');
-    }
-
     nextChunk() {
         this.currentChunkIndex++;
 
         if (this.currentChunkIndex >= this.chunks.length) {
             // Completed all chunks
-            this.feedbackText.innerHTML = '<strong>🎉 Congratulations! You completed the story!</strong>';
+            this.feedbackText.innerHTML = '';
+            const done = document.createElement('strong');
+            done.textContent = t('practice_complete');
+            this.feedbackText.appendChild(done);
             this.feedbackArea.className = 'feedback-overlay feedback-complete';
             this.feedbackArea.style.display = '';
             this.playBtn.disabled = true;

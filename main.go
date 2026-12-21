@@ -17,15 +17,34 @@ import (
 	"time"
 )
 
-// Story is one reading text. Lang is a BCP 47 code (e.g. "en", "vi") for the
-// language the story is written in. Translations maps a target language code
-// to a glossary of story-language words and their meanings.
+// Language describes a language code used anywhere in the story data.
+// Every code used by a story, a title translation or a vocabulary
+// translation must be listed in data/languages.json.
+type Language struct {
+	Code       string `json:"code"`       // BCP 47 code, e.g. "en", "vi"
+	Name       string `json:"name"`       // English name, e.g. "Vietnamese"
+	NativeName string `json:"nativeName"` // name in the language itself
+	Dir        string `json:"dir"`        // "ltr" or "rtl"
+}
+
+// VocabEntry is a new or difficult word or phrase from a story, written in
+// the story's language, with its meaning in one or more learner languages.
+type VocabEntry struct {
+	Word         string            `json:"word"`
+	POS          string            `json:"pos,omitempty"`   // part of speech, optional
+	Forms        []string          `json:"forms,omitempty"` // spellings to highlight; defaults to Word
+	Translations map[string]string `json:"translations"`    // learner language code -> meaning
+}
+
+// Story is one reading text written in Lang.
 type Story struct {
-	ID           string                       `json:"id"`
-	Title        string                       `json:"title"`
-	Lang         string                       `json:"lang"`
-	Text         string                       `json:"text"`
-	Translations map[string]map[string]string `json:"translations,omitempty"`
+	ID                string            `json:"id"`
+	Lang              string            `json:"lang"`
+	Level             string            `json:"level,omitempty"` // e.g. "A1", optional
+	Title             string            `json:"title"`
+	TitleTranslations map[string]string `json:"titleTranslations,omitempty"`
+	Text              string            `json:"text"`
+	Vocabulary        []VocabEntry      `json:"vocabulary,omitempty"`
 }
 
 type TemplateData struct {
@@ -34,6 +53,7 @@ type TemplateData struct {
 }
 
 var (
+	languages     []Language
 	stories       []Story
 	mu            sync.RWMutex
 	buildNum      string
@@ -41,11 +61,50 @@ var (
 	pageTemplates map[string]*template.Template
 )
 
-// storiesDir holds one JSON file per story language, named <lang>.json
-// (e.g. en.json, vi.json). Each file is an array of stories in that language.
-const storiesDir = "data/stories"
+const (
+	languagesFile = "data/languages.json"
+	// storiesDir holds one JSON file per story language, named <lang>.json
+	// (e.g. en.json, vi.json). Each file is an array of stories in that language.
+	storiesDir = "data/stories"
+)
 
-func loadStories(dir string) ([]Story, error) {
+func loadLanguages(file string) ([]Language, error) {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return nil, err
+	}
+	var list []Language
+	if err := json.Unmarshal(data, &list); err != nil {
+		return nil, fmt.Errorf("%s: %w", file, err)
+	}
+	seen := make(map[string]bool)
+	for i, l := range list {
+		if l.Code == "" || l.Name == "" || l.NativeName == "" {
+			return nil, fmt.Errorf("%s: language #%d needs code, name and nativeName", file, i+1)
+		}
+		if l.Dir != "ltr" && l.Dir != "rtl" {
+			return nil, fmt.Errorf("%s: language %q dir must be ltr or rtl", file, l.Code)
+		}
+		if seen[l.Code] {
+			return nil, fmt.Errorf("%s: duplicate language %q", file, l.Code)
+		}
+		seen[l.Code] = true
+	}
+	return list, nil
+}
+
+func loadStories(dir string, langs []Language) ([]Story, error) {
+	known := make(map[string]bool)
+	for _, l := range langs {
+		known[l.Code] = true
+	}
+	checkLang := func(file, where, code string) error {
+		if !known[code] {
+			return fmt.Errorf("%s: %s uses language %q, which is not in %s", file, where, code, languagesFile)
+		}
+		return nil
+	}
+
 	files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 	if err != nil {
 		return nil, err
@@ -71,16 +130,34 @@ func loadStories(dir string) ([]Story, error) {
 			if st.Lang == "" {
 				st.Lang = fileLang
 			}
+			if st.ID == "" || st.Title == "" || strings.TrimSpace(st.Text) == "" {
+				return nil, fmt.Errorf("%s: story #%d needs id, title and text", file, i+1)
+			}
 			if st.Lang != fileLang {
 				return nil, fmt.Errorf("%s: story %q has lang %q, expected %q", file, st.ID, st.Lang, fileLang)
 			}
-			if st.ID == "" || st.Title == "" || strings.TrimSpace(st.Text) == "" {
-				return nil, fmt.Errorf("%s: story #%d needs id, title and text", file, i+1)
+			if err := checkLang(file, "story "+st.ID, st.Lang); err != nil {
+				return nil, err
 			}
 			if seen[st.ID] {
 				return nil, fmt.Errorf("%s: duplicate story id %q", file, st.ID)
 			}
 			seen[st.ID] = true
+			for code := range st.TitleTranslations {
+				if err := checkLang(file, "title of "+st.ID, code); err != nil {
+					return nil, err
+				}
+			}
+			for _, v := range st.Vocabulary {
+				if strings.TrimSpace(v.Word) == "" || len(v.Translations) == 0 {
+					return nil, fmt.Errorf("%s: story %q has a vocabulary entry without word or translations", file, st.ID)
+				}
+				for code := range v.Translations {
+					if err := checkLang(file, fmt.Sprintf("vocabulary %q in %s", v.Word, st.ID), code); err != nil {
+						return nil, err
+					}
+				}
+			}
 		}
 		all = append(all, list...)
 	}
@@ -88,6 +165,11 @@ func loadStories(dir string) ([]Story, error) {
 		return nil, fmt.Errorf("no stories found in %s", dir)
 	}
 	return all, nil
+}
+
+func getLanguagesHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	json.NewEncoder(w).Encode(languages)
 }
 
 // getStoriesHandler returns all stories, or only those in one language with
@@ -166,11 +248,15 @@ func main() {
 		pageTemplates[page] = tmpl
 	}
 
-	loaded, err := loadStories(storiesDir)
+	langs, err := loadLanguages(languagesFile)
+	if err != nil {
+		log.Fatalf("Failed to load languages: %v", err)
+	}
+	loaded, err := loadStories(storiesDir, langs)
 	if err != nil {
 		log.Fatalf("Failed to load stories: %v", err)
 	}
-	stories = loaded
+	languages, stories = langs, loaded
 
 	// Serve static assets (CSS, JS, images)
 	fs := http.FileServer(http.Dir("./html"))
@@ -194,6 +280,7 @@ func main() {
 	})
 
 	// API endpoints
+	http.HandleFunc("/languages", getLanguagesHandler)
 	http.HandleFunc("/stories", getStoriesHandler)
 	http.HandleFunc("/stories/", getStoryHandler)
 

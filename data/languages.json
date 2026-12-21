@@ -1,0 +1,20 @@
+[
+    {
+        "code": "en",
+        "name": "English",
+        "nativeName": "English",
+        "dir": "ltr"
+    },
+    {
+        "code": "vi",
+        "name": "Vietnamese",
+        "nativeName": "Tiếng Việt",
+        "dir": "ltr"
+    },
+    {
+        "code": "es",
+        "name": "Spanish",
+        "nativeName": "Español",
+        "dir": "ltr"
+    }
+]
