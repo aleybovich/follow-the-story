@@ -134,3 +134,28 @@ func firstRune(s string) string {
 	}
 	return ""
 }
+
+// Each story's declared level must match the automatic check (data/README.md).
+func TestStoryLevels(t *testing.T) {
+	langs, err := loadLanguages(languagesFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := loadStories(storiesDir, langs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, st := range list {
+		m, err := assessLevel(st)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("%-22s declared=%-3s checked=%s avg=%.1f max=%d unknownA1=%.0f%% unknownA2=%.0f%% A2grammar=%v B1grammar=%v %s",
+			st.ID, st.Level, m.Level, m.AvgWords, m.MaxWords, 100*m.Unknown["A1"], 100*m.Unknown["A2"],
+			uniq(m.Markers["A2"]), uniq(m.Markers["B1"]), m.Why)
+		t.Logf("    outside A1: %v", uniq(m.Outside["A1"]))
+		if st.Level != m.Level {
+			t.Errorf("%s: declared level %q, check says %q (%s)", st.ID, st.Level, m.Level, m.Why)
+		}
+	}
+}

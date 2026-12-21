@@ -1,0 +1,24 @@
+# English A1 core words (lemmas). Compiled from common A1 lists (CEFR A1,
+# beginner course books); not the licensed English Vocabulary Profile.
+a an the this that these those it its i me my you your he him his she her we us our they them their
+and or but not no yes very too also so then here there now today tonight
+is am are be do does have has can
+in on at under near next to from with for of by up down out into about after before
+one two three four five six seven eight nine ten eleven twelve twenty hundred first second last
+what who where when why how which
+all some many much more most every each other another a lot little big small long short tall old new young
+good bad nice happy sad hot cold warm cool fresh hungry thirsty tired sick busy free fun easy hard fast slow
+beautiful clean dirty quiet loud soft sweet ready right wrong same different favourite favorite
+red blue green yellow white black brown pink orange grey gray
+man woman boy girl child children baby friend family mother mom mum father dad brother sister parent grandmother grandfather son daughter husband wife name people person teacher student doctor
+cat dog bird fish animal horse cow
+house home room kitchen bedroom bathroom garden door window bed table chair desk floor wall box bag book pen phone computer car bus bike train
+school class lesson homework park shop store market street road city town country beach sea river mountain
+food water milk tea coffee juice bread rice egg meat chicken apple banana orange fruit vegetable cake breakfast lunch dinner
+day night morning afternoon evening week month year time minute hour o'clock monday tuesday wednesday thursday friday saturday sunday weekend
+sun rain wind snow weather sky
+ball game music song film movie picture photo
+hand head eye face hair foot leg
+go come get make take give put see look watch hear listen say tell talk speak ask answer read write draw sing dance play run walk swim jump sit stand sleep wake eat drink cook wash clean open close start stop find lose like love want need know think help work study learn live buy sell pay try call meet visit wait carry bring stay feel smile laugh cry
+please thank thanks hello hi goodbye bye sorry okay ok
+few back tomorrow again

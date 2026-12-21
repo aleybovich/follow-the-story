@@ -144,6 +144,9 @@ func loadStories(dir string, langs []Language) ([]Story, error) {
 				return nil, fmt.Errorf("%s: duplicate story id %q", file, st.ID)
 			}
 			seen[st.ID] = true
+			if st.Level != "" && !validLevels[st.Level] {
+				return nil, fmt.Errorf("%s: story %q has level %q, expected one of A1, A2, B1, B2, C1, C2", file, st.ID, st.Level)
+			}
 			for code := range st.TitleTranslations {
 				if err := checkLang(file, "title of "+st.ID, code); err != nil {
 					return nil, err
@@ -167,6 +170,8 @@ func loadStories(dir string, langs []Language) ([]Story, error) {
 	}
 	return all, nil
 }
+
+var validLevels = map[string]bool{"A1": true, "A2": true, "B1": true, "B2": true, "C1": true, "C2": true}
 
 func getLanguagesHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")

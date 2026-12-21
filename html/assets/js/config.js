@@ -82,6 +82,15 @@
             localStorage.setItem('app-story-lang', lang);
         },
 
+        // CEFR level filter for the story list ('' = all levels)
+        getStoryLevel() {
+            return localStorage.getItem('app-story-level') || '';
+        },
+
+        setStoryLevel(level) {
+            localStorage.setItem('app-story-level', level);
+        },
+
         // Save current story (by id)
         setCurrentStory(id) {
             window.APP_STORY = id;

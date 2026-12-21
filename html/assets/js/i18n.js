@@ -38,6 +38,8 @@ const translations = {
         practice_marks_warning: "Almost! Check the accents or tone marks on the highlighted words.",
         story_lang_label: "Story language",
         your_lang_label: "Your language",
+        level_label: "Level",
+        all_levels: "All levels",
         no_voice_option: "No voice for this language",
         no_voice_notice: "This device has no voice for this story's language, so it can't be read aloud. On a Mac, add one in System Settings > Accessibility > Spoken Content > System Voice > Manage Voices, then reload this page. On iPhone or iPad, use Settings > Accessibility > Spoken Content > Voices."
     },
@@ -80,6 +82,8 @@ const translations = {
         practice_marks_warning: "Gần đúng! Hãy kiểm tra dấu ở những từ được tô màu.",
         story_lang_label: "Ngôn ngữ truyện",
         your_lang_label: "Ngôn ngữ của bạn",
+        level_label: "Trình độ",
+        all_levels: "Tất cả trình độ",
         no_voice_option: "Không có giọng đọc cho ngôn ngữ này",
         no_voice_notice: "Thiết bị này chưa có giọng đọc cho ngôn ngữ của truyện. Trên máy Mac, hãy thêm trong Cài đặt hệ thống > Trợ năng > Nội dung được đọc > Giọng nói hệ thống > Quản lý giọng nói, rồi tải lại trang. Trên iPhone hoặc iPad, vào Cài đặt > Trợ năng > Nội dung được đọc > Giọng nói."
     },
@@ -122,6 +126,8 @@ const translations = {
         practice_marks_warning: "¡Casi! Revisa los acentos en las palabras resaltadas.",
         story_lang_label: "Idioma de la historia",
         your_lang_label: "Tu idioma",
+        level_label: "Nivel",
+        all_levels: "Todos los niveles",
         no_voice_option: "No hay voz para este idioma",
         no_voice_notice: "Este dispositivo no tiene una voz para el idioma de esta historia, así que no se puede leer en voz alta. En un Mac, añádela en Ajustes del Sistema > Accesibilidad > Contenido leído > Voz del sistema > Gestionar voces y recarga la página. En iPhone o iPad, usa Ajustes > Accesibilidad > Contenido leído > Voces."
     }

@@ -10,7 +10,9 @@ class StoryPicker {
     constructor(langSelect, storySelect, onStory) {
         this.langSelect = langSelect;
         this.storySelect = storySelect;
+        this.levelSelect = document.getElementById('storyLevelSelect');
         this.onStory = onStory;
+        this.level = AppConfig.getStoryLevel();
         this.languages = [];
         this.stories = [];
         this.lang = '';
@@ -32,11 +34,23 @@ class StoryPicker {
         }
 
         this.langSelect.addEventListener('change', (e) => this.showLanguage(e.target.value));
+        if (this.levelSelect) {
+            this.levelSelect.addEventListener('change', (e) => {
+                this.level = e.target.value;
+                AppConfig.setStoryLevel(this.level);
+                const current = this.storySelect.value;
+                const id = this.renderStories(current);
+                if (id && id !== current) this.onStory(id);
+            });
+        }
         this.storySelect.addEventListener('change', (e) => {
             if (e.target.value) this.onStory(e.target.value);
         });
         document.addEventListener('appLanguageChanged', () => {
-            if (this.lang) this.renderStories(this.storySelect.value);
+            if (this.lang) {
+                this.renderLevels();
+                this.renderStories(this.storySelect.value);
+            }
         });
 
         if (lang) this.showLanguage(lang, saved && saved.lang === lang ? saved.id : '');
@@ -60,13 +74,14 @@ class StoryPicker {
         this.lang = lang;
         this.langSelect.value = lang;
         AppConfig.setStoryLang(lang);
+        this.renderLevels(storyId);
         const id = this.renderStories(storyId);
         if (id) this.onStory(id);
     }
 
     /** Fill the story select for the current language; returns the selected id. */
     renderStories(storyId) {
-        const list = this.stories.filter(s => s.lang === this.lang);
+        const list = this.stories.filter(s => s.lang === this.lang && (!this.level || s.level === this.level));
         const learner = baseLang(window.APP_LANG);
         this.storySelect.innerHTML = '';
         list.forEach(story => {
@@ -74,13 +89,42 @@ class StoryPicker {
             option.value = story.id;
             // Show the title's meaning in the learner's language when there is one
             const meaning = story.lang !== learner && story.titleTranslations && story.titleTranslations[learner];
-            option.textContent = meaning ? `${story.title} (${meaning})` : story.title;
+            const title = meaning ? `${story.title} (${meaning})` : story.title;
+            option.textContent = story.level ? `${story.level} · ${title}` : title;
             option.lang = story.lang;
             this.storySelect.appendChild(option);
         });
         const id = list.some(s => s.id === storyId) ? storyId : (list[0] ? list[0].id : '');
         this.storySelect.value = id;
         return id;
+    }
+
+    /**
+     * Fill the level filter with the levels that the current language has
+     * stories in. Keeps the chosen level if it still has stories, otherwise
+     * shows all levels (or the level of a story being restored).
+     */
+    renderLevels(storyId) {
+        if (!this.levelSelect) return;
+        const order = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+        const inLang = this.stories.filter(s => s.lang === this.lang);
+        const levels = order.filter(l => inLang.some(s => s.level === l));
+        const restoring = inLang.find(s => s.id === storyId);
+        if (this.level && !levels.includes(this.level)) this.level = '';
+        if (restoring && this.level && restoring.level !== this.level) this.level = '';
+
+        this.levelSelect.innerHTML = '';
+        const all = document.createElement('option');
+        all.value = '';
+        all.textContent = `${t('all_levels')} (${inLang.length})`;
+        this.levelSelect.appendChild(all);
+        levels.forEach(l => {
+            const option = document.createElement('option');
+            option.value = l;
+            option.textContent = `${l} (${inLang.filter(s => s.level === l).length})`;
+            this.levelSelect.appendChild(option);
+        });
+        this.levelSelect.value = this.level;
     }
 
     /** Text direction of a language ("ltr" or "rtl"). */
