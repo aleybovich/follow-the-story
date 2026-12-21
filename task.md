@@ -42,7 +42,7 @@
 
 - [ ] More stories with translations
 - [x] Language-agnostic engine (sentence splitting, word checks, vocabulary, voices)
-- [ ] Story language selector
+- [x] Story language selector
 - [ ] More languages and stories
 - [ ] Progress tracking / bookmarks
 - [ ] Offline mode

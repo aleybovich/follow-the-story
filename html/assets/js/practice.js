@@ -2,6 +2,7 @@
 class PracticePlayer {
     constructor() {
         this.storySelect = document.getElementById("storySelect");
+        this.storyLangSelect = document.getElementById("storyLangSelect");
         this.progressBar = document.getElementById("progressBar");
         this.progressText = document.getElementById("progressText");
         this.userInput = document.getElementById("userInput");
@@ -31,26 +32,8 @@ class PracticePlayer {
 
     async loadStories() {
         try {
-            const stories = await AppConfig.getStories();
-
-            this.storySelect.innerHTML = '';
-            stories.forEach(story => {
-                const option = document.createElement('option');
-                option.value = story.id;
-                option.textContent = story.title;
-                this.storySelect.appendChild(option);
-            });
-
-            // Load saved story or first story
-            if (stories.length > 0) {
-                const savedStory = AppConfig.getCurrentStory();
-                if (savedStory && stories.some(s => s.id === savedStory)) {
-                    this.storySelect.value = savedStory;
-                    this.loadStory(savedStory);
-                } else {
-                    this.loadStory(stories[0].id);
-                }
-            }
+            this.picker = new StoryPicker(this.storyLangSelect, this.storySelect, (id) => this.loadStory(id));
+            await this.picker.init();
         } catch (error) {
             console.error('Failed to load stories:', error);
         }
@@ -72,8 +55,9 @@ class PracticePlayer {
             this.chunks = parseChunks(story.text, story.lang);
 
             // Typing happens in the story language (keyboard and spell-check hints)
-            setTextLang(this.userInput, story.lang);
-            setTextLang(this.feedbackText, story.lang);
+            const dir = this.picker ? this.picker.dirOf(story.lang) : 'auto';
+            setTextLang(this.userInput, story.lang, dir);
+            setTextLang(this.feedbackText, story.lang, dir);
             this.updateVoiceList();
 
             this.currentChunkIndex = 0;
@@ -129,12 +113,6 @@ class PracticePlayer {
     }
 
     bindEvents() {
-        this.storySelect.addEventListener('change', (e) => {
-            if (e.target.value) {
-                this.loadStory(e.target.value);
-            }
-        });
-
         this.playBtn.addEventListener('click', () => this.playCurrentChunk());
         this.checkBtn.addEventListener('click', () => this.checkAnswer());
         this.nextBtn.addEventListener('click', () => this.nextChunk());

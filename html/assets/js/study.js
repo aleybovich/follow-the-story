@@ -36,18 +36,8 @@ class StoryPlayer {
 
     async fetchStories() {
         try {
-            const stories = await AppConfig.getStories();
-            this.ui.updateStoryList(stories);
-
-            // Load saved story or first story
-            if (stories.length > 0) {
-                const savedStory = AppConfig.getCurrentStory();
-                if (savedStory && stories.some(s => s.id === savedStory)) {
-                    this.loadStory(savedStory);
-                } else {
-                    this.loadStory(stories[0].id);
-                }
-            }
+            this.picker = new StoryPicker(this.ui.storyLangSelect, this.ui.storySelect, this.loadStory);
+            await this.picker.init();
         } catch (error) {
             console.error('Error fetching stories:', error);
         }
@@ -65,11 +55,9 @@ class StoryPlayer {
             this.story = story; // Store full story object
             this.originalStoryText = story.text;
 
+            this.ui.textDir = this.picker ? this.picker.dirOf(story.lang) : 'auto';
             this.ui.resetStoryText(this.originalStoryText, this.story);
             this.ui.updateVoiceList(this.voices, story.lang);
-
-            // Update dropdown selection if needed (e.g. initial load)
-            this.ui.storySelect.value = story.id;
 
             // Save current story
             AppConfig.setCurrentStory(story.id);
@@ -238,6 +226,7 @@ class UI {
         this.progressBarWrapper = document.querySelector(".progress-bar-wrapper");
         this.followToggle = document.getElementById("followToggle");
         this.storySelect = document.getElementById("storySelect");
+        this.storyLangSelect = document.getElementById("storyLangSelect");
         this.stopBtnText = document.getElementById("stopBtnText");
         this.storyLang = '';
         this.controlsState = 'stopped';
@@ -268,12 +257,6 @@ class UI {
             this.saveSettings();
         });
 
-        this.storySelect.addEventListener('change', (e) => {
-            const event = new CustomEvent('storySelected', { detail: { id: e.target.value } });
-            document.dispatchEvent(event);
-            this.saveSettings();
-        });
-
         this.voiceSelect.addEventListener('change', () => {
             if (this.storyLang) AppConfig.setVoiceFor(this.storyLang, this.voiceSelect.value);
         });
@@ -292,16 +275,6 @@ class UI {
         this.storyLang = storyLang;
         if (!storyLang) return;
         fillVoiceSelect(this.voiceSelect, voices, storyLang, AppConfig.getVoiceFor(storyLang));
-    }
-
-    updateStoryList(stories) {
-        this.storySelect.innerHTML = '';
-        stories.forEach(story => {
-            const option = document.createElement('option');
-            option.value = story.id;
-            option.textContent = story.title;
-            this.storySelect.appendChild(option);
-        });
     }
 
     setControlsState(state) {
@@ -378,7 +351,7 @@ class UI {
         // Vocabulary meanings in the learner's (interface) language
         const vocab = vocabularyFor(storyData, window.APP_LANG);
 
-        setTextLang(this.storyEl, lang);
+        setTextLang(this.storyEl, lang, this.textDir);
         this.storyEl.innerHTML = '';
         chunks.forEach((chunk, index) => {
             const span = document.createElement('span');
@@ -521,10 +494,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.detail.checked && player.isPlaying && !player.isPaused) {
             ui.highlightChunk(player.currentChunkIndex);
         }
-    });
-
-    document.addEventListener('storySelected', (e) => {
-        player.loadStory(e.detail.id);
     });
 
     // Interface language changed: relabel controls and voices, and show

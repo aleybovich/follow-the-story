@@ -35,40 +35,51 @@
         window.APP_SETTINGS = defaultSettings;
     }
 
+    // Old cache keys from before per-build caching of several lists
+    localStorage.removeItem('app-stories');
+    localStorage.removeItem('app-build');
+
     // Current story id
     window.APP_STORY = localStorage.getItem('app-story') || '';
 
     // AppConfig object for stories caching and settings management
     window.AppConfig = {
-        // Get stories - from cache if valid, otherwise fetch
-        async getStories() {
-            const cachedBuild = localStorage.getItem('app-build');
-            const cachedStories = localStorage.getItem('app-stories');
-
-            // If build matches and we have cached stories, use them
-            if (cachedBuild === window.APP_BUILD && cachedStories) {
-                try {
-                    return JSON.parse(cachedStories);
-                } catch (e) {
-                    // Invalid JSON, fetch fresh
-                }
-            }
-
-            // Fetch fresh stories
+        // Fetch JSON once per build, caching it in localStorage
+        async getCached(key, url) {
+            const cacheKey = `app-cache-${key}`;
             try {
-                const response = await fetch('/stories');
-                if (!response.ok) throw new Error('Failed to fetch stories');
-                const stories = await response.json();
-
-                // Cache with current build number
-                localStorage.setItem('app-build', window.APP_BUILD);
-                localStorage.setItem('app-stories', JSON.stringify(stories));
-
-                return stories;
+                const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+                if (cached && cached.build === window.APP_BUILD) return cached.data;
+            } catch (e) {
+                // Invalid cache, fetch fresh
+            }
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`Failed to fetch ${url}`);
+                const data = await response.json();
+                localStorage.setItem(cacheKey, JSON.stringify({ build: window.APP_BUILD, data }));
+                return data;
             } catch (error) {
-                console.error('Failed to load stories:', error);
+                console.error(error);
                 return [];
             }
+        },
+
+        getStories() {
+            return this.getCached('stories', '/stories');
+        },
+
+        getLanguages() {
+            return this.getCached('languages', '/languages');
+        },
+
+        // Language of the stories being studied (not the interface language)
+        getStoryLang() {
+            return localStorage.getItem('app-story-lang') || '';
+        },
+
+        setStoryLang(lang) {
+            localStorage.setItem('app-story-lang', lang);
         },
 
         // Save current story (by id)

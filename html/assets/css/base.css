@@ -4,3 +4,13 @@
         min-width: 90%;
     }
 }
+
+/* Story language picker beside the story picker */
+.page-header .select.story-lang-select {
+    flex: 0 0 auto;
+    width: auto;
+}
+
+.page-header .select.story-lang-select select {
+    width: auto;
+}

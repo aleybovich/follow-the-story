@@ -37,7 +37,8 @@ const translations = {
         voices_story_lang: "Voices for this story",
         voices_other: "Other voices",
         practice_complete: "🎉 Congratulations! You completed the story!",
-        practice_marks_warning: "Almost! Check the accents or tone marks on the highlighted words."
+        practice_marks_warning: "Almost! Check the accents or tone marks on the highlighted words.",
+        story_lang_label: "Story language"
     },
     'vi-VN': {
         // Help Page
@@ -77,7 +78,8 @@ const translations = {
         voices_story_lang: "Giọng đọc cho truyện này",
         voices_other: "Giọng đọc khác",
         practice_complete: "🎉 Chúc mừng! Bạn đã hoàn thành câu chuyện!",
-        practice_marks_warning: "Gần đúng! Hãy kiểm tra dấu ở những từ được tô màu."
+        practice_marks_warning: "Gần đúng! Hãy kiểm tra dấu ở những từ được tô màu.",
+        story_lang_label: "Ngôn ngữ truyện"
     },
     'es-ES': {
         // Help Page
@@ -117,7 +119,8 @@ const translations = {
         voices_story_lang: "Voces para esta historia",
         voices_other: "Otras voces",
         practice_complete: "🎉 ¡Felicidades! ¡Completaste la historia!",
-        practice_marks_warning: "¡Casi! Revisa los acentos en las palabras resaltadas."
+        practice_marks_warning: "¡Casi! Revisa los acentos en las palabras resaltadas.",
+        story_lang_label: "Idioma de la historia"
     }
 }
 
@@ -136,6 +139,13 @@ function applyLanguage(lang) {
             el.innerHTML = translations[lang][key];
         } else {
             el.innerHTML = ""
+        }
+    });
+
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(el => {
+        const key = el.getAttribute('data-i18n-aria-label');
+        if (translations[lang] && translations[lang][key]) {
+            el.setAttribute('aria-label', translations[lang][key]);
         }
     });
 
