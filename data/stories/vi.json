@@ -7,7 +7,7 @@
         "titleTranslations": {
             "en": "A Happy Day"
         },
-        "text": "Nam sống ở Đà Nẵng. Nam có một căn nhà nhỏ. Nhà ở gần biển.\n\nMỗi sáng, Nam thức dậy lúc 7 giờ. Nam uống một ly cà phê và ăn bánh mì.\n\nSau đó, Nam đi bộ ra biển. Trời đẹp. Có nắng và gió nhẹ.\n\nỞ biển, Nam gặp một cô gái. Cô ấy tên là Lan.\n\nLan nói: \"Chào anh! Anh có khỏe không?\"\nNam cười và nói: \"Anh khỏe. Còn em?\"\nLan nói: \"Em khỏe. Anh đi đâu vậy?\"\nNam nói: \"Anh đi uống cà phê. Em có muốn đi cùng anh không?\"\nLan nói: \"Có! Em thích cà phê.\"\n\nHai người đi đến một quán cà phê nhỏ. Họ uống cà phê và nói chuyện.\n\nNam rất vui. Hôm nay là một ngày đẹp.",
+        "text": "Nam sống ở Đà Nẵng. Nam có một căn nhà nhỏ. Nhà ở gần biển. Mỗi sáng, Nam thức dậy lúc 7 giờ. Nam uống một ly cà phê và ăn bánh mì.\n\nSau đó, Nam đi bộ ra biển. Trời đẹp. Có nắng và gió nhẹ. Ở biển, Nam gặp một cô gái. Cô ấy tên là Lan.\nLan nói: \"Chào anh! Anh có khỏe không?\"\nNam cười và nói: \"Anh khỏe. Còn em?\"\nLan nói: \"Em khỏe. Anh đi đâu vậy?\"\nNam nói: \"Anh đi uống cà phê. Em có muốn đi cùng anh không?\"\nLan nói: \"Có! Em thích cà phê.\"\n\nHai người đi đến một quán cà phê nhỏ. Họ uống cà phê và nói chuyện. Nam rất vui. Hôm nay là một ngày đẹp.",
         "vocabulary": [
             {
                 "word": "sống",
@@ -145,7 +145,7 @@
         "titleTranslations": {
             "en": "Going to the Market"
         },
-        "text": "Hôm nay là chủ nhật. Lan đi chợ với mẹ. Chợ rất đông người.\n\nMẹ mua rau, cá và trái cây. Lan thấy một quả xoài to.\n\nLan hỏi: \"Cô ơi, xoài này bao nhiêu tiền?\"\nCô bán hàng nói: \"Hai mươi nghìn một ký.\"\nLan nói: \"Cháu mua hai ký.\"\n\nMẹ cười và trả tiền. Về nhà, hai mẹ con ăn xoài. Xoài rất ngọt.\n\nLan rất thích đi chợ.",
+        "text": "Hôm nay là chủ nhật. Lan đi chợ với mẹ. Chợ rất đông người. Mẹ mua rau, cá và trái cây. Lan thấy một quả xoài to.\nLan hỏi: \"Cô ơi, xoài này bao nhiêu tiền?\"\nCô bán hàng nói: \"Hai mươi nghìn một ký.\"\nLan nói: \"Cháu mua hai ký.\"\n\nMẹ cười và trả tiền. Về nhà, hai mẹ con ăn xoài. Xoài rất ngọt. Lan rất thích đi chợ.",
         "vocabulary": [
             {
                 "word": "chủ nhật",
@@ -248,7 +248,7 @@
         "titleTranslations": {
             "en": "Minh's Family"
         },
-        "text": "Minh mười tuổi. Minh sống ở Hà Nội với gia đình. Gia đình Minh có bốn người: bố, mẹ, chị gái và Minh.\n\nBố Minh là bác sĩ. Mẹ Minh là giáo viên. Chị gái Minh tên là Hoa. Hoa học đại học.\n\nBuổi tối, cả nhà ăn cơm cùng nhau. Mẹ nấu canh và cá kho.\n\nSau bữa tối, Minh làm bài tập. Hoa giúp Minh học tiếng Anh.\n\nMinh yêu gia đình của mình.",
+        "text": "Minh mười tuổi. Minh sống ở Hà Nội với gia đình. Gia đình Minh có bốn người: bố, mẹ, chị gái và Minh. Bố Minh là bác sĩ. Mẹ Minh là giáo viên. Chị gái Minh tên là Hoa. Hoa học đại học.\n\nBuổi tối, cả nhà ăn cơm cùng nhau. Mẹ nấu canh và cá kho. Sau bữa tối, Minh làm bài tập. Hoa giúp Minh học tiếng Anh. Minh yêu gia đình của mình.",
         "vocabulary": [
             {
                 "word": "tuổi",
@@ -365,7 +365,7 @@
         "titleTranslations": {
             "en": "A Rainy Day"
         },
-        "text": "Sáng nay trời mưa to. Nam không đi biển được. Nam ngồi ở nhà và đọc sách.\n\nMười giờ, Lan gọi điện cho Nam.\n\nLan hỏi: \"Anh đang làm gì vậy?\"\nNam nói: \"Anh đang đọc sách. Trời mưa quá!\"\nLan nói: \"Chiều nay em làm bánh. Anh đến nhà em ăn bánh nhé?\"\nNam nói: \"Ừ, cảm ơn em!\"\n\nBuổi chiều, trời hết mưa. Nam mang ô và đi đến nhà Lan.\n\nHai người ăn bánh, uống trà và nghe nhạc. Ngày mưa cũng vui.",
+        "text": "Sáng nay trời mưa to. Nam không đi biển được. Nam ngồi ở nhà và đọc sách. Mười giờ, Lan gọi điện cho Nam.\nLan hỏi: \"Anh đang làm gì vậy?\"\nNam nói: \"Anh đang đọc sách. Trời mưa quá!\"\nLan nói: \"Chiều nay em làm bánh. Anh đến nhà em ăn bánh nhé?\"\nNam nói: \"Ừ, cảm ơn em!\"\n\nBuổi chiều, trời hết mưa. Nam mang ô và đi đến nhà Lan. Hai người ăn bánh, uống trà và nghe nhạc. Ngày mưa cũng vui.",
         "vocabulary": [
             {
                 "word": "mưa",
