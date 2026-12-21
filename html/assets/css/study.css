@@ -533,7 +533,8 @@ input:checked+.slider:before {
 }
 /* Story layout: paragraphs, lines, indented dialogue */
 #story .story-para {
-    margin: 0 0 0.9em;
+    margin: 0 0 0.5em;
+    line-height: 1.6em;
 }
 
 #story .story-para:last-child {
@@ -541,5 +542,5 @@ input:checked+.slider:before {
 }
 
 #story .story-indent {
-    padding-left: 1.5em;
+    padding-left: 1em;
 }
