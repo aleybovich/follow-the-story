@@ -191,13 +191,17 @@ class PracticePlayer {
         // Build highlighted feedback
         let feedbackHtml = '';
         let allCorrect = true;
+        let marksOff = false;
 
         correctWords.forEach((correctWord, i) => {
-            const userWord = userWords[i] || '';
-            const isCorrect = normalizeWord(userWord, this.lang) === normalizeWord(correctWord, this.lang);
+            const result = compareWords(userWords[i] || '', correctWord, this.lang);
 
-            if (isCorrect) {
+            if (result === 'correct') {
                 feedbackHtml += `<span class="word-correct">${escapeHtml(correctWord)}</span> `;
+            } else if (result === 'marks') {
+                // Right word, wrong accents or tones: accepted with a warning
+                feedbackHtml += `<span class="word-marks">${escapeHtml(correctWord)}</span> `;
+                marksOff = true;
             } else {
                 feedbackHtml += `<span class="word-incorrect">${escapeHtml(correctWord)}</span> `;
                 allCorrect = false;
@@ -210,6 +214,10 @@ class PracticePlayer {
                 feedbackHtml += `<span class="word-extra">${escapeHtml(userWords[i])}</span> `;
             }
             allCorrect = false;
+        }
+
+        if (marksOff) {
+            feedbackHtml += `<div class="marks-warning">${escapeHtml(t('practice_marks_warning'))}</div>`;
         }
 
         this.feedbackText.innerHTML = feedbackHtml;

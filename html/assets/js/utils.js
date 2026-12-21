@@ -50,6 +50,28 @@ function normalizeWord(word, lang) {
     return lower.replace(/[^\p{L}\p{M}\p{N}]/gu, '');
 }
 
+// Letters that are a base letter plus a mark but have no Unicode decomposition
+const MARKED_LETTERS = { 'đ': 'd', 'ł': 'l', 'ø': 'o', 'ħ': 'h', 'ı': 'i' };
+
+/** A normalized word with all accents, tones and other marks removed. */
+function stripMarks(normalized) {
+    return normalized.normalize('NFD').replace(/\p{M}/gu, '')
+        .replace(/[đłøħı]/g, c => MARKED_LETTERS[c]).normalize('NFC');
+}
+
+/**
+ * Compare a typed word with the expected one, in any language.
+ * @returns {'correct'|'marks'|'wrong'} 'marks' means only accents or tones
+ *   differ: accepted, but worth a warning.
+ */
+function compareWords(typed, expected, lang) {
+    const a = normalizeWord(typed, lang);
+    const b = normalizeWord(expected, lang);
+    if (a === b) return 'correct';
+    if (a.length > 0 && stripMarks(a) === stripMarks(b)) return 'marks';
+    return 'wrong';
+}
+
 function escapeRegExp(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }

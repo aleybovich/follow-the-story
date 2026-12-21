@@ -206,6 +206,20 @@ body {
     color: #155724;
 }
 
+.word-marks {
+    color: #856404;
+    background-color: #fff3cd;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-weight: bold;
+}
+
+.marks-warning {
+    margin-top: 0.5rem;
+    font-size: 0.9em;
+    color: #856404;
+}
+
 .word-incorrect {
     color: #721c24;
     /* background-color: #f8d7da; */

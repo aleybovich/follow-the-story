@@ -36,7 +36,8 @@ const translations = {
         resume_btn: "Resume",
         voices_story_lang: "Voices for this story",
         voices_other: "Other voices",
-        practice_complete: "🎉 Congratulations! You completed the story!"
+        practice_complete: "🎉 Congratulations! You completed the story!",
+        practice_marks_warning: "Almost! Check the accents or tone marks on the highlighted words."
     },
     'vi-VN': {
         // Help Page
@@ -75,7 +76,8 @@ const translations = {
         resume_btn: "Tiếp tục",
         voices_story_lang: "Giọng đọc cho truyện này",
         voices_other: "Giọng đọc khác",
-        practice_complete: "🎉 Chúc mừng! Bạn đã hoàn thành câu chuyện!"
+        practice_complete: "🎉 Chúc mừng! Bạn đã hoàn thành câu chuyện!",
+        practice_marks_warning: "Gần đúng! Hãy kiểm tra dấu ở những từ được tô màu."
     },
     'es-ES': {
         // Help Page
@@ -114,7 +116,8 @@ const translations = {
         resume_btn: "Reanudar",
         voices_story_lang: "Voces para esta historia",
         voices_other: "Otras voces",
-        practice_complete: "🎉 ¡Felicidades! ¡Completaste la historia!"
+        practice_complete: "🎉 ¡Felicidades! ¡Completaste la historia!",
+        practice_marks_warning: "¡Casi! Revisa los acentos en las palabras resaltadas."
     }
 }
 
