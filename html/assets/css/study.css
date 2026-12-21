@@ -531,3 +531,15 @@ input:checked+.slider:before {
     font-weight: normal;
     margin-bottom: 0 !important;
 }
+/* Story layout: paragraphs, lines, indented dialogue */
+#story .story-para {
+    margin: 0 0 0.9em;
+}
+
+#story .story-para:last-child {
+    margin-bottom: 0;
+}
+
+#story .story-indent {
+    padding-left: 1.5em;
+}

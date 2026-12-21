@@ -8,15 +8,46 @@ function baseLang(locale) {
 }
 
 /**
- * Split text into sentences. Uses the browser's sentence segmenter for the
- * story language, which handles quotes and non-Latin punctuation; falls back
- * to a punctuation regex that keeps closing quotes with their sentence.
+ * Story text layout (plain text, no HTML):
+ *   - a blank line ("\n\n") starts a new paragraph
+ *   - a single "\n" starts a new line in the same paragraph
+ *   - a line starting with "\t" is indented (used for dialogue)
+ * Returns paragraphs of lines, each line holding its sentences. Sentences
+ * never cross a line break, and `index` numbers them across the whole story
+ * in reading order, matching parseChunks().
+ * @returns {{indent: boolean, sentences: {text: string, index: number}[]}[][]}
+ */
+function parseStoryLayout(text, lang) {
+    let index = 0;
+    return (text || '').replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/)
+        .map(para => para.split('\n')
+            .filter(line => line.trim().length > 0)
+            .map(line => ({
+                indent: /^\t/.test(line),
+                sentences: splitSentences(line, lang).map(s => ({ text: s, index: index++ }))
+            })))
+        .filter(para => para.length > 0);
+}
+
+/**
+ * Split story text into sentences for reading aloud and practice, line by
+ * line, with layout whitespace removed.
  * @param {string} text
  * @param {string} lang - story language code
  * @returns {string[]}
  */
 function parseChunks(text, lang) {
-    const clean = (text || '').normalize('NFC');
+    return parseStoryLayout(text, lang).flat().flatMap(line => line.sentences.map(s => s.text));
+}
+
+/**
+ * Split one line of text into sentences. Uses the browser's sentence segmenter
+ * for the story language, which handles quotes and non-Latin punctuation;
+ * falls back to a punctuation regex that keeps closing quotes with their
+ * sentence.
+ */
+function splitSentences(text, lang) {
+    const clean = (text || '').normalize('NFC').replace(/\s+/g, ' ').trim();
     if (typeof Intl !== 'undefined' && Intl.Segmenter) {
         try {
             const segmenter = new Intl.Segmenter(lang || undefined, { granularity: 'sentence' });

@@ -91,3 +91,33 @@ func TestVocabularyAppearsInText(t *testing.T) {
 		}
 	}
 }
+
+// Story text is plain text: paragraphs split by a blank line, lines by "\n",
+// and a tab only at the start of a line (indented dialogue). No HTML.
+func TestStoryTextFormat(t *testing.T) {
+	langs, err := loadLanguages(languagesFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := loadStories(storiesDir, langs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, st := range list {
+		text := st.Text
+		switch {
+		case strings.ContainsAny(text, "<>\r"):
+			t.Errorf("%s: text must be plain text without HTML or \\r", st.ID)
+		case strings.Contains(text, "\n\n\n"):
+			t.Errorf("%s: use one blank line between paragraphs", st.ID)
+		case text != strings.TrimSpace(text):
+			t.Errorf("%s: text starts or ends with whitespace", st.ID)
+		}
+		for i, line := range strings.Split(text, "\n") {
+			body := strings.TrimPrefix(line, "\t")
+			if strings.Contains(body, "\t") || body != strings.TrimSpace(body) {
+				t.Errorf("%s line %d: tabs only at the start, no stray spaces: %q", st.ID, i+1, line)
+			}
+		}
+	}
+}

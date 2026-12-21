@@ -3,7 +3,7 @@
         "id": "en-the-lost-cat",
         "lang": "en",
         "title": "The Lost Cat",
-        "text": "Mia has a small cat. The cat's name is Lulu. One morning, Mia cannot find Lulu. She looks under the bed. She looks in the kitchen. She looks in the garden. But Lulu is not there. Mia feels worried. She walks outside and calls, “Lulu! Lulu!” After a few minutes, Mia hears a soft sound. It is a meow. She follows the sound. Lulu is sitting inside a big box near the door. Mia laughs and picks her up. She takes Lulu home and gives her food. They are both happy.",
+        "text": "Mia has a small cat. The cat's name is Lulu.\n\nOne morning, Mia cannot find Lulu. She looks under the bed. She looks in the kitchen. She looks in the garden. But Lulu is not there.\n\nMia feels worried. She walks outside and calls,\n\t“Lulu! Lulu!”\n\nAfter a few minutes, Mia hears a soft sound. It is a meow. She follows the sound. Lulu is sitting inside a big box near the door.\n\nMia laughs and picks her up. She takes Lulu home and gives her food. They are both happy.",
         "vocabulary": [
             {
                 "word": "morning",
@@ -81,7 +81,7 @@
         "id": "en-a-day-at-the-park",
         "lang": "en",
         "title": "A Day at the Park",
-        "text": "Tom goes to the park on Saturday morning. The sun is warm and the sky is blue. Tom brings a ball and a bottle of water. At the park, he sees two children playing. They smile at him. Tom smiles back. They all play with the ball together. They run, jump, and laugh. After a while, they sit on a bench to rest. They drink water and talk about school. When it is time to go home, Tom says he had fun. He walks home feeling happy.",
+        "text": "Tom goes to the park on Saturday morning. The sun is warm and the sky is blue. Tom brings a ball and a bottle of water.\n\nAt the park, he sees two children playing. They smile at him. Tom smiles back. They all play with the ball together. They run, jump, and laugh.\n\nAfter a while, they sit on a bench to rest. They drink water and talk about school.\n\nWhen it is time to go home, Tom says he had fun. He walks home feeling happy.",
         "vocabulary": [
             {
                 "word": "park",
@@ -145,18 +145,18 @@
         "id": "en-the-rainy-morning",
         "lang": "en",
         "title": "The Rainy Morning",
-        "text": "It is Monday morning. Anna wakes up and hears rain outside. She opens her window a little. The air is cool and fresh. Anna puts on her jacket and takes her umbrella. She walks to the bus stop. The bus arrives and Anna sits near the window. She watches raindrops slide down the glass. At school, her friend Lisa says Anna is wet. Anna laughs. The rain stops later in the day. The sun comes out and Anna walks home enjoying the clean air."
+        "text": "It is Monday morning. Anna wakes up and hears rain outside. She opens her window a little. The air is cool and fresh.\n\nAnna puts on her jacket and takes her umbrella. She walks to the bus stop. The bus arrives and Anna sits near the window. She watches raindrops slide down the glass.\n\nAt school, her friend Lisa says Anna is wet. Anna laughs.\n\nThe rain stops later in the day. The sun comes out and Anna walks home enjoying the clean air."
     },
     {
         "id": "en-the-new-student",
         "lang": "en",
         "title": "The New Student",
-        "text": "A new student joins the class today. His name is Daniel. He is quiet at first. He sits at his desk and looks around. During break, a girl named Rosa asks him if he wants to play. Daniel says yes. They play a simple ball game and soon other children join. Daniel starts to smile. After class, Daniel thanks Rosa for talking to him. She says they can play again tomorrow. Daniel goes home feeling welcome and happy."
+        "text": "A new student joins the class today. His name is Daniel. He is quiet at first. He sits at his desk and looks around.\n\nDuring break, a girl named Rosa asks him if he wants to play. Daniel says yes. They play a simple ball game and soon other children join. Daniel starts to smile.\n\nAfter class, Daniel thanks Rosa for talking to him. She says they can play again tomorrow. Daniel goes home feeling welcome and happy."
     },
     {
         "id": "en-the-little-garden",
         "lang": "en",
         "title": "The Little Garden",
-        "text": "Sara has a small garden behind her house. She grows tomatoes, carrots, and flowers. Every morning, she waters the plants and pulls out small weeds. One day, Sara sees a red tomato that is ready. She picks it and washes it. The tomato tastes sweet and fresh. Her mother says Sara takes good care of her plants. Sara likes watching them grow. Each week the garden becomes bigger, and she feels proud of her work."
+        "text": "Sara has a small garden behind her house. She grows tomatoes, carrots, and flowers. Every morning, she waters the plants and pulls out small weeds.\n\nOne day, Sara sees a red tomato that is ready. She picks it and washes it. The tomato tastes sweet and fresh.\n\nHer mother says Sara takes good care of her plants. Sara likes watching them grow. Each week the garden becomes bigger, and she feels proud of her work."
     }
 ]

@@ -359,49 +359,63 @@ class UI {
 
     resetStoryText(originalText, storyData) {
         const lang = storyData ? storyData.lang : '';
-        // Same chunking as playback, so highlights line up
-        const chunks = parseChunks(originalText, lang);
+        // Same sentences as playback, so highlights line up
+        const layout = parseStoryLayout(originalText, lang);
         // Vocabulary meanings in the learner's (interface) language
         const vocab = vocabularyFor(storyData, window.APP_LANG);
 
         setTextLang(this.storyEl, lang, this.textDir);
         this.storyEl.innerHTML = '';
-        chunks.forEach((chunk, index) => {
-            const span = document.createElement('span');
-            span.classList.add('story-chunk');
-
-            segmentVocabulary(chunk, vocab).forEach(seg => {
-                if (!seg.translation) {
-                    span.appendChild(document.createTextNode(seg.text));
-                    return;
-                }
-                const word = document.createElement('span');
-                word.className = 'translatable';
-                word.dataset.translation = seg.translation;
-                word.appendChild(document.createTextNode(seg.text));
-                const tip = document.createElement('span');
-                tip.className = 'translation-tooltip';
-                tip.textContent = seg.translation;
-                tip.lang = window.APP_LANG;
-                word.appendChild(tip);
-                word.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    e.stopPropagation(); // Prevent sentence playback
-                    this.toggleTranslation(word);
+        layout.forEach(paragraph => {
+            const p = document.createElement('p');
+            p.className = 'story-para';
+            paragraph.forEach(line => {
+                const lineEl = document.createElement('div');
+                lineEl.className = line.indent ? 'story-line story-indent' : 'story-line';
+                line.sentences.forEach(({ text, index }) => {
+                    lineEl.appendChild(this.makeSentence(text, index, vocab));
+                    lineEl.appendChild(document.createTextNode(' '));
                 });
-                span.appendChild(word);
+                p.appendChild(lineEl);
             });
-
-            // Clicking a sentence plays just that sentence
-            span.addEventListener('click', (e) => {
-                if (!e.target.closest('.translatable')) {
-                    document.dispatchEvent(new CustomEvent('chunkClicked', { detail: { index } }));
-                }
-            });
-
-            this.storyEl.appendChild(span);
-            this.storyEl.appendChild(document.createTextNode(' '));
+            this.storyEl.appendChild(p);
         });
+    }
+
+    // One clickable sentence, with its vocabulary words marked
+    makeSentence(chunk, index, vocab) {
+        const span = document.createElement('span');
+        span.classList.add('story-chunk');
+
+        segmentVocabulary(chunk, vocab).forEach(seg => {
+            if (!seg.translation) {
+                span.appendChild(document.createTextNode(seg.text));
+                return;
+            }
+            const word = document.createElement('span');
+            word.className = 'translatable';
+            word.dataset.translation = seg.translation;
+            word.appendChild(document.createTextNode(seg.text));
+            const tip = document.createElement('span');
+            tip.className = 'translation-tooltip';
+            tip.textContent = seg.translation;
+            tip.lang = window.APP_LANG;
+            word.appendChild(tip);
+            word.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation(); // Prevent sentence playback
+                this.toggleTranslation(word);
+            });
+            span.appendChild(word);
+        });
+
+        // Clicking a sentence plays just that sentence
+        span.addEventListener('click', (e) => {
+            if (!e.target.closest('.translatable')) {
+                document.dispatchEvent(new CustomEvent('chunkClicked', { detail: { index } }));
+            }
+        });
+        return span;
     }
 
     toggleTranslation(el) {

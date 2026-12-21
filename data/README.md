@@ -24,5 +24,18 @@
 }
 ```
 
+Story `text` is plain text (no HTML) with a simple layout:
+
+- a blank line (`\n\n`) starts a new paragraph
+- a single `\n` starts a new line in the same paragraph
+- a `\t` at the start of a line indents it, for dialogue
+
+```json
+"text": "Ở biển, Nam gặp một cô gái.\n\n\tLan nói: \"Chào anh!\"\n\tNam cười và nói: \"Anh khỏe.\""
+```
+
+Sentences never cross a line break; the layout whitespace is never read aloud
+or used in practice answers.
+
 The server refuses to start if a story or translation uses a language code
 that is not in `languages.json`, or if ids repeat. `go test ./...` checks the data.
