@@ -82,13 +82,20 @@ class StoryPlayer {
         this.speakChunk(voiceName, rate, pauseMs);
     }
 
+    // Pausing cancels the current sentence and resume speaks it again.
+    // The browser's own speechSynthesis.pause()/resume() is unreliable: in
+    // Chrome on macOS, speech queued after a pause can switch to the default
+    // (English) voice and stay there.
     pause() {
         this.isPaused = true;
         if (this.pauseTimeout) {
             clearTimeout(this.pauseTimeout);
             this.pauseTimeout = null;
         }
-        speechSynthesis.pause();
+        if (!this.chunkEnded) {
+            this.currentUtterance = null; // its cancel event is now stale
+            speechSynthesis.cancel();
+        }
         this.ui.setControlsState('paused');
     }
 
@@ -105,16 +112,14 @@ class StoryPlayer {
                     this.reset();
                     return;
                 }
-
-                this.speakChunk(voiceName, rate, pauseMs);
-            } else {
-                // Chunk still playing, just resume
-                speechSynthesis.resume();
             }
+            // Speak the next sentence, or the interrupted one from its start
+            this.speakChunk(voiceName, rate, pauseMs);
         }
     }
 
     stop() {
+        this.currentUtterance = null;
         speechSynthesis.cancel();
         this.reset();
     }
@@ -156,9 +161,9 @@ class StoryPlayer {
         this.currentUtterance = utter;
 
         utter.onend = () => {
-            this.chunkEnded = true;
-            // Ignore stale events from previous utterances
+            // Ignore stale events from previous or cancelled utterances
             if (this.currentUtterance !== utter) return;
+            this.chunkEnded = true;
 
             if (!this.isPlaying) return;
 
@@ -180,8 +185,6 @@ class StoryPlayer {
         };
 
         speechSynthesis.speak(utter);
-        // Ensure we are not in a paused state from a previous pause
-        speechSynthesis.resume();
     }
 
     playFromIndex(index) {
@@ -190,6 +193,7 @@ class StoryPlayer {
             return;
         }
         // Stop current playback but don't fully reset UI state yet
+        this.currentUtterance = null;
         speechSynthesis.cancel();
         if (this.pauseTimeout) {
             clearTimeout(this.pauseTimeout);

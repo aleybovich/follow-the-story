@@ -204,7 +204,10 @@ function showVoiceNotice(el, show) {
  */
 function makeUtterance(text, lang, voices, voiceName, rate) {
     const utter = new SpeechSynthesisUtterance(text);
-    const matching = voicesFor(voices, lang);
+    // Look the voice up in the browser's current list: Chrome can replace the
+    // voice objects after loading, and an old object may be ignored.
+    const current = speechSynthesis.getVoices();
+    const matching = voicesFor(current.length ? current : voices, lang);
     const voice = matching.find(v => v.name === voiceName) || matching[0];
     if (voice) {
         utter.voice = voice;
