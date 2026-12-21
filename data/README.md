@@ -1,7 +1,8 @@
 # Story data
 
 - `languages.json`: every language code used in the data, with its English
-  name, native name and text direction (`ltr` or `rtl`).
+  name, native name, an optional emoji `flag` shown in the language list, and
+  text direction (`ltr` or `rtl`).
 - `stories/<lang>.json`: an array of stories written in `<lang>`.
 
 ```json

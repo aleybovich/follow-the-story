@@ -39,6 +39,19 @@
             </div>
 
             <div class="field">
+                <label class="label" data-i18n="your_lang_label">Your language</label>
+                <div class="control">
+                    <div class="select is-fullwidth">
+                        <select id="langSelect">
+                            <option value="en-US">🇺🇸 English</option>
+                            <option value="vi-VN">🇻🇳 Tiếng Việt</option>
+                            <option value="es-ES">🇪🇸 Español</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
                 <label class="label" data-i18n="story_lang_label">Story language</label>
                 <div class="control">
                     <div class="select is-fullwidth">
@@ -89,15 +102,6 @@
             </div>
 
             <div class="field mt-4 pt-4" style="border-top: 1px solid #eee;">
-                <div class="control">
-                    <div class="select is-small is-fullwidth">
-                        <select id="langSelect">
-                            <option value="en-US">🇺🇸 English</option>
-                            <option value="vi-VN">🇻🇳 Tiếng Việt</option>
-                            <option value="es-ES">🇪🇸 Español</option>
-                        </select>
-                    </div>
-                </div>
                 <small class="build-tag">Build: v{{.BuildNum}} ({{.BuildTime}})</small>
             </div>
         </div>

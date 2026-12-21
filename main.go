@@ -21,10 +21,11 @@ import (
 // Every code used by a story, a title translation or a vocabulary
 // translation must be listed in data/languages.json.
 type Language struct {
-	Code       string `json:"code"`       // BCP 47 code, e.g. "en", "vi"
-	Name       string `json:"name"`       // English name, e.g. "Vietnamese"
-	NativeName string `json:"nativeName"` // name in the language itself
-	Dir        string `json:"dir"`        // "ltr" or "rtl"
+	Code       string `json:"code"`           // BCP 47 code, e.g. "en", "vi"
+	Name       string `json:"name"`           // English name, e.g. "Vietnamese"
+	NativeName string `json:"nativeName"`     // name in the language itself
+	Flag       string `json:"flag,omitempty"` // emoji flag shown before the name, optional
+	Dir        string `json:"dir"`            // "ltr" or "rtl"
 }
 
 // VocabEntry is a new or difficult word or phrase from a story, written in

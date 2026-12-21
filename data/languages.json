@@ -3,18 +3,21 @@
         "code": "en",
         "name": "English",
         "nativeName": "English",
+        "flag": "🇺🇸",
         "dir": "ltr"
     },
     {
         "code": "vi",
         "name": "Vietnamese",
         "nativeName": "Tiếng Việt",
+        "flag": "🇻🇳",
         "dir": "ltr"
     },
     {
         "code": "es",
         "name": "Spanish",
         "nativeName": "Español",
+        "flag": "🇪🇸",
         "dir": "ltr"
     }
 ]

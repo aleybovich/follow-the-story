@@ -48,7 +48,7 @@ class StoryPicker {
             const count = this.stories.filter(s => s.lang === l.code).length;
             const option = document.createElement('option');
             option.value = l.code;
-            option.textContent = `${l.nativeName} (${count})`;
+            option.textContent = `${l.flag ? l.flag + ' ' : ''}${l.nativeName} (${count})`;
             option.title = l.name;
             option.lang = l.code;
             this.langSelect.appendChild(option);
