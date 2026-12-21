@@ -287,3 +287,22 @@ function speakSoon(utter, isCurrent = () => true) {
         if (isCurrent()) speechSynthesis.speak(utter);
     }, wait);
 }
+
+/**
+ * A story's chapters; a story with plain text is one chapter.
+ * @returns {{title: string, titleTranslations?: object, text: string, vocabulary?: object[]}[]}
+ */
+function storyChapters(story) {
+    if (story && Array.isArray(story.chapters) && story.chapters.length) return story.chapters;
+    return [{ title: story ? story.title : '', titleTranslations: story && story.titleTranslations, text: (story && story.text) || '' }];
+}
+
+/** What the player shows for one chapter: its text and vocabulary (the story's plus the chapter's). */
+function chapterView(story, index) {
+    const chapter = storyChapters(story)[index] || storyChapters(story)[0];
+    return {
+        lang: story.lang,
+        text: chapter.text,
+        vocabulary: [...(story.vocabulary || []), ...(chapter.vocabulary || [])]
+    };
+}

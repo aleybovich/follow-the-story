@@ -9,6 +9,9 @@ class StoryPlayer {
         this.chunkEnded = false;
         this.pauseTimeout = null;
         this.story = null;
+        this.view = null; // the chapter being shown: { lang, text, vocabulary }
+        this.chapterIndex = 0;
+        this.chapterNav = new ChapterNav(document.getElementById('chapterNav'), (i) => this.showChapter(i));
         this.originalStoryText = '';
         this.playOnce = false;
         this.currentUtterance = null;
@@ -52,17 +55,29 @@ class StoryPlayer {
             const story = await response.json();
 
             this.story = story; // Store full story object
-            this.originalStoryText = story.text;
-
             this.ui.textDir = this.picker ? this.picker.dirOf(story.lang) : 'auto';
-            this.ui.resetStoryText(this.originalStoryText, this.story);
             this.ui.updateVoiceList(this.voices, story.lang);
 
             // Save current story
             AppConfig.setCurrentStory(story.id);
+
+            const saved = AppConfig.getChapter(story.id);
+            this.showChapter(saved < storyChapters(story).length ? saved : 0);
         } catch (error) {
             console.error('Error loading story:', error);
         }
+    }
+
+    // Show one chapter (or the whole text of a story without chapters)
+    showChapter(index) {
+        this.stop();
+        this.chapterIndex = index;
+        this.view = chapterView(this.story, index);
+        this.originalStoryText = this.view.text;
+        AppConfig.setChapter(this.story.id, index);
+        this.ui.resetStoryText(this.originalStoryText, this.view);
+        this.ui.storyEl.scrollTop = 0;
+        if (this.chapterNav) this.chapterNav.show(this.story, index);
     }
 
     play(voiceName, rate, pauseMs) {
@@ -136,7 +151,7 @@ class StoryPlayer {
             this.pauseTimeout = null;
         }
 
-        this.ui.resetStoryText(this.originalStoryText, this.story); // Pass story object
+        if (this.view) this.ui.resetStoryText(this.originalStoryText, this.view);
         this.ui.setControlsState('stopped');
         this.ui.updateProgress(0);
     }
@@ -528,8 +543,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('appLanguageChanged', () => {
         ui.setControlsState(ui.controlsState);
         ui.updateVoiceList(player.voices, player.lang);
-        if (player.story && !player.isPlaying) {
-            ui.resetStoryText(player.originalStoryText, player.story);
+        if (player.view && !player.isPlaying) {
+            ui.resetStoryText(player.originalStoryText, player.view);
         }
     });
 

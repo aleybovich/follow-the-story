@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -76,18 +77,28 @@ func TestVocabularyAppearsInText(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, st := range list {
-		text := strings.ToLower(st.Text)
-		for _, v := range st.Vocabulary {
+	check := func(where, text string, vocab []VocabEntry) {
+		text = strings.ToLower(text)
+		for _, v := range vocab {
 			forms := v.Forms
 			if len(forms) == 0 {
 				forms = []string{v.Word}
 			}
 			for _, f := range forms {
 				if !strings.Contains(text, strings.ToLower(f)) {
-					t.Errorf("%s: vocabulary %q not found in text", st.ID, f)
+					t.Errorf("%s: vocabulary %q not found in text", where, f)
 				}
 			}
+		}
+	}
+	for _, st := range list {
+		var all []string
+		for _, p := range st.Parts() {
+			all = append(all, p.Text)
+		}
+		check(st.ID, strings.Join(all, "\n"), st.Vocabulary)
+		for n, ch := range st.Chapters {
+			check(fmt.Sprintf("%s chapter %d", st.ID, n+1), ch.Text, ch.Vocabulary)
 		}
 	}
 }
@@ -104,23 +115,29 @@ func TestStoryTextFormat(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, st := range list {
-		text := st.Text
-		switch {
-		case strings.ContainsAny(text, "<>\r"):
-			t.Errorf("%s: text must be plain text without HTML or \\r", st.ID)
-		case strings.Contains(text, "\n\n\n"):
-			t.Errorf("%s: use one blank line between paragraphs", st.ID)
-		case text != strings.TrimSpace(text):
-			t.Errorf("%s: text starts or ends with whitespace", st.ID)
+		for _, p := range st.Parts() {
+			checkTextFormat(t, st.ID+" / "+p.Title, p.Text)
 		}
-		for i, line := range strings.Split(text, "\n") {
-			body := strings.TrimPrefix(line, "\t")
-			if body != line && !strings.ContainsAny(firstRune(body), dialogueOpeners) {
-				t.Errorf("%s line %d: only lines that open with spoken words (a quote or dash) are indented: %q", st.ID, i+1, line)
-			}
-			if strings.Contains(body, "\t") || body != strings.TrimSpace(body) {
-				t.Errorf("%s line %d: tabs only at the start, no stray spaces: %q", st.ID, i+1, line)
-			}
+	}
+}
+
+func checkTextFormat(t *testing.T, id, text string) {
+	st := struct{ ID string }{id}
+	switch {
+	case strings.ContainsAny(text, "<>\r"):
+		t.Errorf("%s: text must be plain text without HTML or \\r", st.ID)
+	case strings.Contains(text, "\n\n\n"):
+		t.Errorf("%s: use one blank line between paragraphs", st.ID)
+	case text != strings.TrimSpace(text):
+		t.Errorf("%s: text starts or ends with whitespace", st.ID)
+	}
+	for i, line := range strings.Split(text, "\n") {
+		body := strings.TrimPrefix(line, "\t")
+		if body != line && !strings.ContainsAny(firstRune(body), dialogueOpeners) {
+			t.Errorf("%s line %d: only lines that open with spoken words (a quote or dash) are indented: %q", st.ID, i+1, line)
+		}
+		if strings.Contains(body, "\t") || body != strings.TrimSpace(body) {
+			t.Errorf("%s line %d: tabs only at the start, no stray spaces: %q", st.ID, i+1, line)
 		}
 	}
 }
@@ -145,17 +162,29 @@ func TestStoryLevels(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	order := map[string]int{"A1": 1, "A2": 2, "B1": 3}
 	for _, st := range list {
-		m, err := assessLevel(st)
-		if err != nil {
-			t.Fatal(err)
+		level := "A1"
+		for n, p := range st.Parts() {
+			m, err := assessLevel(Story{ID: st.ID, Lang: st.Lang, Text: p.Text, Vocabulary: p.Vocabulary})
+			if err != nil {
+				t.Fatal(err)
+			}
+			name := st.ID
+			if len(st.Chapters) > 0 {
+				name = fmt.Sprintf("%s ch%d", st.ID, n+1)
+			}
+			t.Logf("%-24s checked=%s avg=%.1f max=%d unknownA1=%.0f%% unknownA2=%.0f%% A2grammar=%v B1grammar=%v %s",
+				name, m.Level, m.AvgWords, m.MaxWords, 100*m.Unknown["A1"], 100*m.Unknown["A2"],
+				uniq(m.Markers["A2"]), uniq(m.Markers["B1"]), m.Why)
+			t.Logf("    outside A1: %v", uniq(m.Outside["A1"]))
+			if order[m.Level] > order[level] {
+				level = m.Level
+			}
 		}
-		t.Logf("%-22s declared=%-3s checked=%s avg=%.1f max=%d unknownA1=%.0f%% unknownA2=%.0f%% A2grammar=%v B1grammar=%v %s",
-			st.ID, st.Level, m.Level, m.AvgWords, m.MaxWords, 100*m.Unknown["A1"], 100*m.Unknown["A2"],
-			uniq(m.Markers["A2"]), uniq(m.Markers["B1"]), m.Why)
-		t.Logf("    outside A1: %v", uniq(m.Outside["A1"]))
-		if st.Level != m.Level {
-			t.Errorf("%s: declared level %q, check says %q (%s)", st.ID, st.Level, m.Level, m.Why)
+		// A story with chapters is at the level of its hardest chapter
+		if st.Level != level {
+			t.Errorf("%s: declared level %q, check says %q", st.ID, st.Level, level)
 		}
 	}
 }

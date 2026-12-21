@@ -1,139 +1,1004 @@
 [
     {
-        "id": "vi-mot-ngay-vui",
+        "id": "vi-nam-va-lan",
         "lang": "vi",
-        "level": "A1",
-        "title": "Một ngày vui",
+        "level": "A2",
+        "title": "Nam và Lan",
         "titleTranslations": {
-            "en": "A Happy Day"
+            "en": "Nam and Lan"
         },
-        "text": "Nam sống ở Đà Nẵng. Nam có một căn nhà nhỏ. Nhà ở gần biển. Mỗi sáng, Nam thức dậy lúc 7 giờ. Nam uống một ly cà phê và ăn bánh mì.\n\nSau đó, Nam đi bộ ra biển. Trời đẹp. Có nắng và gió nhẹ. Ở biển, Nam gặp một cô gái. Cô ấy tên là Lan.\nLan nói: \"Chào anh! Anh có khỏe không?\"\nNam cười và nói: \"Anh khỏe. Còn em?\"\nLan nói: \"Em khỏe. Anh đi đâu vậy?\"\nNam nói: \"Anh đi uống cà phê. Em có muốn đi cùng anh không?\"\nLan nói: \"Có! Em thích cà phê.\"\n\nHai người đi đến một quán cà phê nhỏ. Họ uống cà phê và nói chuyện. Nam rất vui. Hôm nay là một ngày đẹp.",
-        "vocabulary": [
+        "chapters": [
             {
-                "word": "sống",
-                "pos": "verb",
-                "translations": {
-                    "en": "to live"
-                }
+                "title": "Một ngày vui",
+                "titleTranslations": {
+                    "en": "A Happy Day"
+                },
+                "text": "Nam sống ở Đà Nẵng. Nam có một căn nhà nhỏ. Nhà ở gần biển. Mỗi sáng, Nam thức dậy lúc 7 giờ. Nam uống một ly cà phê và ăn bánh mì.\n\nSau đó, Nam đi bộ ra biển. Trời đẹp. Có nắng và gió nhẹ. Ở biển, Nam gặp một cô gái. Cô ấy tên là Lan.\nLan nói: \"Chào anh! Anh có khỏe không?\"\nNam cười và nói: \"Anh khỏe. Còn em?\"\nLan nói: \"Em khỏe. Anh đi đâu vậy?\"\nNam nói: \"Anh đi uống cà phê. Em có muốn đi cùng anh không?\"\nLan nói: \"Có! Em thích cà phê.\"\n\nHai người đi đến một quán cà phê nhỏ. Họ uống cà phê và nói chuyện. Nam rất vui. Hôm nay là một ngày đẹp.",
+                "vocabulary": [
+                    {
+                        "word": "sống",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to live"
+                        }
+                    },
+                    {
+                        "word": "căn nhà",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "house"
+                        }
+                    },
+                    {
+                        "word": "gần",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "near"
+                        }
+                    },
+                    {
+                        "word": "biển",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "sea, beach"
+                        }
+                    },
+                    {
+                        "word": "thức dậy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to wake up"
+                        }
+                    },
+                    {
+                        "word": "ly",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "glass, cup"
+                        }
+                    },
+                    {
+                        "word": "bánh mì",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "bread, Vietnamese sandwich"
+                        }
+                    },
+                    {
+                        "word": "đi bộ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to walk"
+                        }
+                    },
+                    {
+                        "word": "nắng",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "sunshine"
+                        }
+                    },
+                    {
+                        "word": "gió",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "wind"
+                        }
+                    },
+                    {
+                        "word": "nhẹ",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "light, gentle"
+                        }
+                    },
+                    {
+                        "word": "gặp",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to meet"
+                        }
+                    },
+                    {
+                        "word": "cô gái",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "girl, young woman"
+                        }
+                    },
+                    {
+                        "word": "khỏe",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "well, healthy"
+                        }
+                    },
+                    {
+                        "word": "muốn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to want"
+                        }
+                    },
+                    {
+                        "word": "cùng",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "together, with"
+                        }
+                    },
+                    {
+                        "word": "quán cà phê",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "café"
+                        }
+                    },
+                    {
+                        "word": "nói chuyện",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to talk, to chat"
+                        }
+                    },
+                    {
+                        "word": "uống",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to drink"
+                        }
+                    },
+                    {
+                        "word": "cười",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to laugh, to smile"
+                        }
+                    },
+                    {
+                        "word": "đẹp",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "beautiful, nice"
+                        }
+                    },
+                    {
+                        "word": "vui",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "happy, fun"
+                        }
+                    },
+                    {
+                        "word": "trời",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "sky, weather"
+                        }
+                    },
+                    {
+                        "word": "hai người",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "the two of them"
+                        }
+                    },
+                    {
+                        "word": "đi đâu",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "where are you going"
+                        }
+                    },
+                    {
+                        "word": "thích",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to like"
+                        }
+                    }
+                ]
             },
             {
-                "word": "căn nhà",
-                "pos": "noun",
-                "translations": {
-                    "en": "house"
-                }
+                "title": "Một buổi chiều cùng nhau",
+                "titleTranslations": {
+                    "en": "A lovely afternoon together"
+                },
+                "text": "Nam và Lan uống cà phê ở quán nhỏ. Họ nói chuyện và cười.\nLan hỏi: \"Anh có thích đi biển không?\"\nNam nói: \"Có, anh rất thích. Em có thích không?\"\nLan nói: \"Có. Em thích biển và thích đi bộ.\"\nNam nói: \"Chiều nay, em có muốn đi biển với anh không?\"\nLan cười và nói: \"Có! Em rất vui.\"\n\nBuổi chiều, Nam đến nhà Lan. Lan đang đợi Nam. Hai người đi bộ ra biển. Trời đẹp và có gió nhẹ.\nNam nói: \"Đi với em, anh rất vui.\"\n\nLan nhìn Nam và cười. Cô ấy cũng rất vui.",
+                "vocabulary": [
+                    {
+                        "word": "quán",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "café, small shop"
+                        }
+                    },
+                    {
+                        "word": "nói chuyện",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to talk, to chat"
+                        }
+                    },
+                    {
+                        "word": "cười",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to laugh, to smile"
+                        }
+                    },
+                    {
+                        "word": "hỏi",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to ask"
+                        }
+                    },
+                    {
+                        "word": "thích",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to like"
+                        }
+                    },
+                    {
+                        "word": "biển",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "sea, beach"
+                        }
+                    },
+                    {
+                        "word": "đi bộ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to walk"
+                        }
+                    },
+                    {
+                        "word": "chiều nay",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "this afternoon"
+                        }
+                    },
+                    {
+                        "word": "muốn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to want"
+                        }
+                    },
+                    {
+                        "word": "với",
+                        "pos": "preposition",
+                        "translations": {
+                            "en": "with"
+                        }
+                    },
+                    {
+                        "word": "buổi chiều",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "afternoon"
+                        }
+                    },
+                    {
+                        "word": "đến",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to come, to arrive"
+                        }
+                    },
+                    {
+                        "word": "đang",
+                        "pos": "particle",
+                        "translations": {
+                            "en": "(doing) right now"
+                        }
+                    },
+                    {
+                        "word": "đợi",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to wait (for)"
+                        }
+                    },
+                    {
+                        "word": "gió",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "wind"
+                        }
+                    },
+                    {
+                        "word": "nhẹ",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "light, gentle"
+                        }
+                    },
+                    {
+                        "word": "nhìn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to look (at)"
+                        }
+                    },
+                    {
+                        "word": "cũng",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "also, too"
+                        }
+                    }
+                ]
             },
             {
-                "word": "gần",
-                "pos": "adjective",
-                "translations": {
-                    "en": "near"
-                }
+                "title": "Một lời hẹn",
+                "titleTranslations": {
+                    "en": "A date"
+                },
+                "text": "Sáng hôm sau, Nam thức dậy lúc 7 giờ. Nam nghĩ về Lan. Anh muốn gặp cô ấy.\nNam gọi cho Lan và nói: \"Chào em! Hôm nay em có bận không?\"\nLan nói: \"Không, em không bận. Có chuyện gì vậy anh?\"\nNam nói: \"Anh muốn đi ăn với em. Em có muốn không?\"\nLan nói: \"Có! Em thích đi ăn với anh.\"\n\nBuổi tối, Nam và Lan đi ăn ở một quán nhỏ. Họ ăn cơm, uống nước và nói chuyện.\nNam nhìn Lan và nói: \"Em rất đẹp.\"\nLan cười. Cô ấy nói: \"Cảm ơn anh. Anh rất tốt.\"\n\nSau bữa ăn, Nam đưa Lan về nhà.\nTrước khi về, Nam nói: \"Ngày mai anh muốn gặp em nữa.\"\nLan cười và nói: \"Em cũng muốn gặp anh.\"\n\nNam rất vui. Anh nghĩ: \"Có lẽ anh đã yêu Lan.\"",
+                "vocabulary": [
+                    {
+                        "word": "sáng hôm sau",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "the next morning"
+                        }
+                    },
+                    {
+                        "word": "thức dậy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to wake up"
+                        }
+                    },
+                    {
+                        "word": "nghĩ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to think"
+                        }
+                    },
+                    {
+                        "word": "gặp",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to meet, to see"
+                        }
+                    },
+                    {
+                        "word": "gọi",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to call"
+                        }
+                    },
+                    {
+                        "word": "bận",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "busy"
+                        }
+                    },
+                    {
+                        "word": "chuyện",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "matter, thing"
+                        }
+                    },
+                    {
+                        "word": "đi ăn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to go out to eat"
+                        }
+                    },
+                    {
+                        "word": "buổi tối",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "evening"
+                        }
+                    },
+                    {
+                        "word": "cơm",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "rice, a meal"
+                        }
+                    },
+                    {
+                        "word": "nước",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "water"
+                        }
+                    },
+                    {
+                        "word": "đẹp",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "beautiful"
+                        }
+                    },
+                    {
+                        "word": "cảm ơn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "thank you"
+                        }
+                    },
+                    {
+                        "word": "tốt",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "good, kind"
+                        }
+                    },
+                    {
+                        "word": "bữa ăn",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "meal"
+                        }
+                    },
+                    {
+                        "word": "đưa",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to take, to walk (someone)"
+                        }
+                    },
+                    {
+                        "word": "trước khi",
+                        "pos": "conjunction",
+                        "translations": {
+                            "en": "before"
+                        }
+                    },
+                    {
+                        "word": "về",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to go home, to return"
+                        }
+                    },
+                    {
+                        "word": "ngày mai",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "tomorrow"
+                        }
+                    },
+                    {
+                        "word": "nữa",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "again, more"
+                        }
+                    },
+                    {
+                        "word": "có lẽ",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "maybe, perhaps"
+                        }
+                    },
+                    {
+                        "word": "đã",
+                        "pos": "particle",
+                        "translations": {
+                            "en": "(past marker)"
+                        }
+                    },
+                    {
+                        "word": "yêu",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to love"
+                        }
+                    },
+                    {
+                        "word": "quán",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "café, small shop"
+                        }
+                    }
+                ]
             },
             {
-                "word": "biển",
-                "pos": "noun",
-                "translations": {
-                    "en": "sea, beach"
-                }
+                "title": "Tin nhắn buổi sáng",
+                "titleTranslations": {
+                    "en": "A morning message"
+                },
+                "text": "Sáng hôm sau, Nam thức dậy và nghĩ về Lan. Anh lấy điện thoại và nhắn tin cho cô ấy.\nNam viết: \"Chào em! Em ngủ ngon không?\"\nLan trả lời: \"Em ngủ ngon. Còn anh?\"\nNam nói: \"Anh cũng ngủ ngon. Anh muốn gặp em hôm nay.\"\nLan trả lời: \"Em cũng muốn gặp anh. Chiều nay anh có rảnh không?\"\nNam nói: \"Có! Chúng ta đi uống cà phê nhé.\"\n\nLan rất vui. Cô ấy thích nói chuyện với Nam.\n\nBuổi chiều, Nam đến quán cà phê sớm. Anh mua một ly cà phê cho Lan.\nKhi Lan đến, Nam đứng dậy và nói: \"Chào em!\"\nLan cười và nói: \"Cảm ơn anh đã đợi em.\"\nNam nói: \"Anh thích đợi em.\"\n\nLan cười. Cô ấy cảm thấy rất vui.",
+                "vocabulary": [
+                    {
+                        "word": "lấy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to take, to pick up"
+                        }
+                    },
+                    {
+                        "word": "điện thoại",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "phone"
+                        }
+                    },
+                    {
+                        "word": "nhắn tin",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to text"
+                        }
+                    },
+                    {
+                        "word": "viết",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to write"
+                        }
+                    },
+                    {
+                        "word": "ngủ ngon",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to sleep well"
+                        }
+                    },
+                    {
+                        "word": "trả lời",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to answer, to reply"
+                        }
+                    },
+                    {
+                        "word": "rảnh",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "free, not busy"
+                        }
+                    },
+                    {
+                        "word": "chúng ta",
+                        "pos": "pronoun",
+                        "translations": {
+                            "en": "we, us"
+                        }
+                    },
+                    {
+                        "word": "nhé",
+                        "pos": "particle",
+                        "translations": {
+                            "en": "(friendly suggestion) ..., okay?"
+                        }
+                    },
+                    {
+                        "word": "sớm",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "early"
+                        }
+                    },
+                    {
+                        "word": "mua",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to buy"
+                        }
+                    },
+                    {
+                        "word": "ly",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "glass, cup"
+                        }
+                    },
+                    {
+                        "word": "khi",
+                        "pos": "conjunction",
+                        "translations": {
+                            "en": "when"
+                        }
+                    },
+                    {
+                        "word": "đứng dậy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to stand up"
+                        }
+                    },
+                    {
+                        "word": "đợi",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to wait (for)"
+                        }
+                    },
+                    {
+                        "word": "cảm thấy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to feel"
+                        }
+                    },
+                    {
+                        "word": "nghĩ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to think"
+                        }
+                    },
+                    {
+                        "word": "nói chuyện",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to talk, to chat"
+                        }
+                    },
+                    {
+                        "word": "quán cà phê",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "café"
+                        }
+                    }
+                ]
             },
             {
-                "word": "thức dậy",
-                "pos": "verb",
-                "translations": {
-                    "en": "to wake up"
-                }
+                "title": "Một món quà nhỏ",
+                "titleTranslations": {
+                    "en": "A small gift"
+                },
+                "text": "Một ngày, Nam đi vào một cửa hàng nhỏ. Anh nhìn thấy một chiếc vòng tay đẹp.\nNam nghĩ: \"Lan sẽ thích chiếc vòng này.\"\n\nAnh mua chiếc vòng và đi đến nhà Lan. Lan mở cửa và rất ngạc nhiên.\nNam nói: \"Anh có một món quà cho em.\"\nLan hỏi: \"Quà gì vậy anh?\"\n\nNam đưa chiếc vòng cho Lan.\nLan rất vui. Cô ấy nói: \"Đẹp quá! Em thích lắm. Cảm ơn anh!\"\nNam nói: \"Anh vui vì em thích nó.\"\nLan đeo chiếc vòng và hỏi: \"Đẹp không anh?\"\nNam cười và nói: \"Rất đẹp. Nhưng em còn đẹp hơn.\"\n\nLan cười và đỏ mặt.\nCô ấy nói: \"Anh nói chuyện ngọt ngào quá!\"\n\nNam cười. Anh nắm tay Lan. Hai người đi bộ ra biển. Họ ngồi bên nhau và nhìn biển.\nLan nói: \"Em thích ở bên anh.\"\nNam nói: \"Anh cũng thích ở bên em.\"",
+                "vocabulary": [
+                    {
+                        "word": "món quà",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "gift, present"
+                        }
+                    },
+                    {
+                        "word": "quà",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "gift"
+                        }
+                    },
+                    {
+                        "word": "cửa hàng",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "shop, store"
+                        }
+                    },
+                    {
+                        "word": "nhìn thấy",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to see"
+                        }
+                    },
+                    {
+                        "word": "chiếc",
+                        "pos": "classifier",
+                        "translations": {
+                            "en": "(word for single objects)"
+                        }
+                    },
+                    {
+                        "word": "vòng tay",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "bracelet"
+                        }
+                    },
+                    {
+                        "word": "vòng",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "bracelet, ring"
+                        }
+                    },
+                    {
+                        "word": "sẽ",
+                        "pos": "particle",
+                        "translations": {
+                            "en": "will"
+                        }
+                    },
+                    {
+                        "word": "mở cửa",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to open the door"
+                        }
+                    },
+                    {
+                        "word": "ngạc nhiên",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "surprised"
+                        }
+                    },
+                    {
+                        "word": "đưa",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to give, to hand"
+                        }
+                    },
+                    {
+                        "word": "lắm",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "very, a lot"
+                        }
+                    },
+                    {
+                        "word": "vì",
+                        "pos": "conjunction",
+                        "translations": {
+                            "en": "because"
+                        }
+                    },
+                    {
+                        "word": "đeo",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to wear (jewelry)"
+                        }
+                    },
+                    {
+                        "word": "nhưng",
+                        "pos": "conjunction",
+                        "translations": {
+                            "en": "but"
+                        }
+                    },
+                    {
+                        "word": "hơn",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "more, -er"
+                        }
+                    },
+                    {
+                        "word": "đỏ mặt",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to blush"
+                        }
+                    },
+                    {
+                        "word": "ngọt ngào",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "sweet"
+                        }
+                    },
+                    {
+                        "word": "nắm tay",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to hold hands"
+                        }
+                    },
+                    {
+                        "word": "ngồi",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to sit"
+                        }
+                    },
+                    {
+                        "word": "bên nhau",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "side by side, together"
+                        }
+                    },
+                    {
+                        "word": "ở bên",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to be with"
+                        }
+                    },
+                    {
+                        "word": "nghĩ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to think"
+                        }
+                    },
+                    {
+                        "word": "nói chuyện",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to talk, to chat"
+                        }
+                    }
+                ]
             },
             {
-                "word": "ly",
-                "pos": "noun",
-                "translations": {
-                    "en": "glass, cup"
-                }
-            },
-            {
-                "word": "bánh mì",
-                "pos": "noun",
-                "translations": {
-                    "en": "bread, Vietnamese sandwich"
-                }
-            },
-            {
-                "word": "đi bộ",
-                "pos": "verb",
-                "translations": {
-                    "en": "to walk"
-                }
-            },
-            {
-                "word": "nắng",
-                "pos": "noun",
-                "translations": {
-                    "en": "sunshine"
-                }
-            },
-            {
-                "word": "gió",
-                "pos": "noun",
-                "translations": {
-                    "en": "wind"
-                }
-            },
-            {
-                "word": "nhẹ",
-                "pos": "adjective",
-                "translations": {
-                    "en": "light, gentle"
-                }
-            },
-            {
-                "word": "gặp",
-                "pos": "verb",
-                "translations": {
-                    "en": "to meet"
-                }
-            },
-            {
-                "word": "cô gái",
-                "pos": "noun",
-                "translations": {
-                    "en": "girl, young woman"
-                }
-            },
-            {
-                "word": "khỏe",
-                "pos": "adjective",
-                "translations": {
-                    "en": "well, healthy"
-                }
-            },
-            {
-                "word": "muốn",
-                "pos": "verb",
-                "translations": {
-                    "en": "to want"
-                }
-            },
-            {
-                "word": "cùng",
-                "pos": "adverb",
-                "translations": {
-                    "en": "together, with"
-                }
-            },
-            {
-                "word": "quán cà phê",
-                "pos": "noun",
-                "translations": {
-                    "en": "café"
-                }
-            },
-            {
-                "word": "nói chuyện",
-                "pos": "verb",
-                "translations": {
-                    "en": "to talk, to chat"
-                }
+                "title": "Một nụ hôn đầu tiên",
+                "titleTranslations": {
+                    "en": "The first kiss"
+                },
+                "text": "Một buổi tối, Nam và Lan đi bộ ra biển. Trời mát. Có gió nhẹ. Biển rất đẹp. Hai người ngồi bên nhau.\nNam hỏi: \"Lan, em có vui khi ở bên anh không?\"\nLan nhìn Nam và nói: \"Có. Em rất vui. Còn anh?\"\nNam nói: \"Anh rất vui. Anh thích em nhiều.\"\n\nLan cười và nhìn xuống. Nam nhẹ nhàng nắm tay Lan.\nAnh hỏi: \"Anh có thể hôn em không?\"\n\nLan nhìn Nam và cười.\nCô ấy nói nhỏ: \"Có.\"\n\nNam nhẹ nhàng hôn Lan. Đó là nụ hôn đầu tiên của họ. Lan rất vui. Nam cũng vậy.\n\nSau đó, Nam nói: \"Anh muốn ở bên em lâu dài.\"\nLan hỏi: \"Thật không anh?\"\nNam trả lời: \"Thật. Anh muốn chăm sóc em và làm em hạnh phúc.\"\n\nLan tựa đầu vào vai Nam.\nCô ấy nói: \"Em cũng muốn ở bên anh.\"\n\nHai người ngồi bên nhau và nhìn biển. Tối hôm đó, cả hai đều rất hạnh phúc.",
+                "vocabulary": [
+                    {
+                        "word": "mát",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "cool"
+                        }
+                    },
+                    {
+                        "word": "bên nhau",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "side by side, together"
+                        }
+                    },
+                    {
+                        "word": "ở bên",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to be with"
+                        }
+                    },
+                    {
+                        "word": "nhiều",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "a lot, much"
+                        }
+                    },
+                    {
+                        "word": "nhìn xuống",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to look down"
+                        }
+                    },
+                    {
+                        "word": "nhẹ nhàng",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "gently"
+                        }
+                    },
+                    {
+                        "word": "nắm tay",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to hold hands"
+                        }
+                    },
+                    {
+                        "word": "có thể",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "can, may"
+                        }
+                    },
+                    {
+                        "word": "hôn",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to kiss"
+                        }
+                    },
+                    {
+                        "word": "nụ hôn",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "kiss"
+                        }
+                    },
+                    {
+                        "word": "đầu tiên",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "first"
+                        }
+                    },
+                    {
+                        "word": "nói nhỏ",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to whisper"
+                        }
+                    },
+                    {
+                        "word": "cũng vậy",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "too, the same"
+                        }
+                    },
+                    {
+                        "word": "sau đó",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "after that"
+                        }
+                    },
+                    {
+                        "word": "lâu dài",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "for a long time"
+                        }
+                    },
+                    {
+                        "word": "thật",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "true, really"
+                        }
+                    },
+                    {
+                        "word": "chăm sóc",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to take care of"
+                        }
+                    },
+                    {
+                        "word": "hạnh phúc",
+                        "pos": "adjective",
+                        "translations": {
+                            "en": "happy"
+                        }
+                    },
+                    {
+                        "word": "tựa đầu",
+                        "pos": "verb",
+                        "translations": {
+                            "en": "to rest one's head"
+                        }
+                    },
+                    {
+                        "word": "vai",
+                        "pos": "noun",
+                        "translations": {
+                            "en": "shoulder"
+                        }
+                    },
+                    {
+                        "word": "tối hôm đó",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "that evening"
+                        }
+                    },
+                    {
+                        "word": "cả hai",
+                        "pos": "phrase",
+                        "translations": {
+                            "en": "both"
+                        }
+                    },
+                    {
+                        "word": "đều",
+                        "pos": "adverb",
+                        "translations": {
+                            "en": "all, both"
+                        }
+                    }
+                ]
             }
         ]
     },

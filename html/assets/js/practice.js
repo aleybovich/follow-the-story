@@ -19,6 +19,7 @@ class PracticePlayer {
         this.chunks = [];
         this.currentChunkIndex = 0;
         this.currentStory = null;
+        this.chapterNav = new ChapterNav(document.getElementById('chapterNav'), (i) => this.showChapter(i));
         this.voices = [];
 
         this.init();
@@ -52,25 +53,33 @@ class PracticePlayer {
 
             this.currentStory = story;
 
-            // Chunk the story text into sentences, using the story's language rules
-            this.chunks = parseChunks(story.text, story.lang);
-
             // Typing happens in the story language (keyboard and spell-check hints)
             const dir = this.picker ? this.picker.dirOf(story.lang) : 'auto';
             setTextLang(this.userInput, story.lang, dir);
             setTextLang(this.feedbackText, story.lang, dir);
             this.updateVoiceList();
 
-            this.currentChunkIndex = 0;
-            this.updateProgress();
-            this.resetUI();
-            // Don't auto-play - wait for user to click Listen
-
             // Save current story
             AppConfig.setCurrentStory(story.id);
+
+            const saved = AppConfig.getChapter(story.id);
+            this.showChapter(saved < storyChapters(story).length ? saved : 0);
         } catch (error) {
             console.error('Failed to load story:', error);
         }
+    }
+
+    // Practice one chapter (or the whole text of a story without chapters)
+    showChapter(index) {
+        cancelSpeech();
+        AppConfig.setChapter(this.currentStory.id, index);
+        // Chunk the chapter into sentences, using the story's language rules
+        this.chunks = parseChunks(chapterView(this.currentStory, index).text, this.currentStory.lang);
+        this.currentChunkIndex = 0;
+        this.updateProgress();
+        this.resetUI();
+        // Don't auto-play - wait for user to click Listen
+        this.chapterNav.show(this.currentStory, index);
     }
 
     loadVoices() {

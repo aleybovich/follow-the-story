@@ -82,6 +82,26 @@
             localStorage.setItem('app-story-lang', lang);
         },
 
+        // Chapter the reader is on, per story id
+        getChapter(id) {
+            try {
+                return JSON.parse(localStorage.getItem('app-chapters') || '{}')[id] || 0;
+            } catch (e) {
+                return 0;
+            }
+        },
+
+        setChapter(id, index) {
+            let map = {};
+            try {
+                map = JSON.parse(localStorage.getItem('app-chapters') || '{}');
+            } catch (e) {
+                // start over
+            }
+            map[id] = index;
+            localStorage.setItem('app-chapters', JSON.stringify(map));
+        },
+
         // CEFR level filter for the story list ('' = all levels)
         getStoryLevel() {
             return localStorage.getItem('app-story-level') || '';

@@ -37,15 +37,39 @@ type VocabEntry struct {
 	Translations map[string]string `json:"translations"`    // learner language code -> meaning
 }
 
-// Story is one reading text written in Lang.
+// Chapter is one part of a longer story. Its vocabulary adds to the story's.
+type Chapter struct {
+	Title             string            `json:"title"`
+	TitleTranslations map[string]string `json:"titleTranslations,omitempty"`
+	Text              string            `json:"text"`
+	Vocabulary        []VocabEntry      `json:"vocabulary,omitempty"`
+}
+
+// Story is one reading text written in Lang: either a single Text, or
+// Chapters, each with its own title and text.
 type Story struct {
 	ID                string            `json:"id"`
 	Lang              string            `json:"lang"`
 	Level             string            `json:"level,omitempty"` // e.g. "A1", optional
 	Title             string            `json:"title"`
 	TitleTranslations map[string]string `json:"titleTranslations,omitempty"`
-	Text              string            `json:"text"`
-	Vocabulary        []VocabEntry      `json:"vocabulary,omitempty"`
+	Text              string            `json:"text,omitempty"`
+	Chapters          []Chapter         `json:"chapters,omitempty"`
+	Vocabulary        []VocabEntry      `json:"vocabulary,omitempty"` // for the whole story
+}
+
+// Parts returns the story's chapters, or its text as a single chapter. Each
+// part's vocabulary includes the story-wide vocabulary.
+func (st Story) Parts() []Chapter {
+	if len(st.Chapters) == 0 {
+		return []Chapter{{Title: st.Title, TitleTranslations: st.TitleTranslations, Text: st.Text, Vocabulary: st.Vocabulary}}
+	}
+	parts := make([]Chapter, len(st.Chapters))
+	for i, ch := range st.Chapters {
+		ch.Vocabulary = append(append([]VocabEntry{}, st.Vocabulary...), ch.Vocabulary...)
+		parts[i] = ch
+	}
+	return parts
 }
 
 type TemplateData struct {
@@ -131,8 +155,21 @@ func loadStories(dir string, langs []Language) ([]Story, error) {
 			if st.Lang == "" {
 				st.Lang = fileLang
 			}
-			if st.ID == "" || st.Title == "" || strings.TrimSpace(st.Text) == "" {
-				return nil, fmt.Errorf("%s: story #%d needs id, title and text", file, i+1)
+			if st.ID == "" || st.Title == "" {
+				return nil, fmt.Errorf("%s: story #%d needs id and title", file, i+1)
+			}
+			if (strings.TrimSpace(st.Text) == "") == (len(st.Chapters) == 0) {
+				return nil, fmt.Errorf("%s: story %q needs either text or chapters", file, st.ID)
+			}
+			for n, ch := range st.Chapters {
+				if strings.TrimSpace(ch.Title) == "" || strings.TrimSpace(ch.Text) == "" {
+					return nil, fmt.Errorf("%s: chapter %d of %q needs title and text", file, n+1, st.ID)
+				}
+				for code := range ch.TitleTranslations {
+					if err := checkLang(file, fmt.Sprintf("title of chapter %d of %s", n+1, st.ID), code); err != nil {
+						return nil, err
+					}
+				}
 			}
 			if st.Lang != fileLang {
 				return nil, fmt.Errorf("%s: story %q has lang %q, expected %q", file, st.ID, st.Lang, fileLang)
@@ -152,7 +189,11 @@ func loadStories(dir string, langs []Language) ([]Story, error) {
 					return nil, err
 				}
 			}
-			for _, v := range st.Vocabulary {
+			var vocab []VocabEntry
+			for _, p := range st.Parts() {
+				vocab = append(vocab, p.Vocabulary...)
+			}
+			for _, v := range vocab {
 				if strings.TrimSpace(v.Word) == "" || len(v.Translations) == 0 {
 					return nil, fmt.Errorf("%s: story %q has a vocabulary entry without word or translations", file, st.ID)
 				}

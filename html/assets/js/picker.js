@@ -133,3 +133,76 @@ class StoryPicker {
         return l ? l.dir : 'auto';
     }
 }
+
+// Chapter bar: previous / next buttons around "Chapter 2/6: title".
+// Hidden for stories with a single text.
+class ChapterNav {
+    constructor(el, onChange) {
+        this.el = el;
+        this.onChange = onChange;
+        this.story = null;
+        this.index = 0;
+        if (!el) return;
+        el.innerHTML = '';
+        this.prev = this.button('fa-chevron-left', 'chapter_prev', -1);
+        this.label = document.createElement('div');
+        this.label.className = 'chapter-label';
+        this.next = this.button('fa-chevron-right', 'chapter_next', 1);
+        el.append(this.prev, this.label, this.next);
+        document.addEventListener('appLanguageChanged', () => this.render());
+    }
+
+    button(icon, key, step) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'button is-light chapter-btn';
+        b.dataset.key = key;
+        const i = document.createElement('i');
+        i.className = `fa-solid ${icon}`;
+        b.appendChild(i);
+        b.addEventListener('click', () => {
+            const n = storyChapters(this.story).length;
+            const target = this.index + step;
+            if (target >= 0 && target < n) this.onChange(target);
+        });
+        return b;
+    }
+
+    show(story, index) {
+        this.story = story;
+        this.index = index;
+        this.render();
+    }
+
+    render() {
+        if (!this.el || !this.story) return;
+        const chapters = storyChapters(this.story);
+        this.el.hidden = chapters.length < 2;
+        if (this.el.hidden) return;
+        const chapter = chapters[this.index];
+        const learner = baseLang(window.APP_LANG);
+        const meaning = this.story.lang !== learner && chapter.titleTranslations && chapter.titleTranslations[learner];
+
+        this.label.innerHTML = '';
+        const count = document.createElement('div');
+        count.className = 'chapter-count';
+        count.textContent = `${t('chapter')} ${this.index + 1} / ${chapters.length}`;
+        const title = document.createElement('div');
+        title.className = 'chapter-title';
+        title.lang = this.story.lang;
+        title.textContent = chapter.title;
+        this.label.append(count, title);
+        if (meaning) {
+            const sub = document.createElement('div');
+            sub.className = 'chapter-meaning';
+            sub.textContent = meaning;
+            this.label.appendChild(sub);
+        }
+        this.prev.disabled = this.index === 0;
+        this.next.disabled = this.index === chapters.length - 1;
+        this.prev.setAttribute('aria-label', t('chapter_prev'));
+        this.next.setAttribute('aria-label', t('chapter_next'));
+        this.prev.title = t('chapter_prev');
+        this.next.title = t('chapter_next');
+    }
+}

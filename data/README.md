@@ -24,6 +24,24 @@
 }
 ```
 
+A longer story has `chapters` instead of `text`. Each chapter has a `title`,
+optional `titleTranslations`, its `text` and an optional `vocabulary` that adds
+to the story's own:
+
+```json
+{
+  "id": "vi-nam-va-lan", "lang": "vi", "level": "A2",
+  "title": "Nam và Lan", "titleTranslations": { "en": "Nam and Lan" },
+  "chapters": [
+    { "title": "Một ngày vui", "titleTranslations": { "en": "A Happy Day" },
+      "text": "...", "vocabulary": [ ... ] }
+  ]
+}
+```
+
+The reader can move back and forth between chapters. A story's `level` is
+the level of its hardest chapter.
+
 Story `text` is plain text (no HTML) with a simple layout:
 
 - a blank line (`\n\n`) starts a new paragraph
