@@ -66,7 +66,7 @@ class StoriesPanel {
     constructor(onPick) {
         this.onPick = onPick;
         this.node = document.getElementById('storiesPanel');
-        this.tabs = document.getElementById('storyLangTabs');
+        this.langSelect = document.getElementById('storyLangSelect');
         this.chips = document.getElementById('levelChips');
         this.list = document.getElementById('storyList');
         this.languages = [];
@@ -80,6 +80,32 @@ class StoriesPanel {
         document.getElementById('storiesBtn').addEventListener('click', () => this.open());
         document.getElementById('storiesClose').addEventListener('click', () => Sheets.closeAll());
         document.addEventListener('appLanguageChanged', () => { if (!this.node.hidden) this.render(); });
+        this.langSelect.addEventListener('change', (e) => this.switchLang(e.target.value));
+    }
+
+    /** Fill the "language you're learning" list in Settings. */
+    fillLangSelect() {
+        this.langSelect.innerHTML = '';
+        this.languages.forEach(l => {
+            const o = document.createElement('option');
+            o.value = l.code;
+            o.textContent = `${l.flag ? l.flag + ' ' : ''}${l.nativeName}`;
+            this.langSelect.appendChild(o);
+        });
+        this.langSelect.value = this.lang;
+    }
+
+    /** Settings changed the story language: open that language's last story. */
+    switchLang(code) {
+        if (!code || code === this.lang) return;
+        this.lang = code;
+        AppConfig.setStoryLang(code);
+        const lastId = AppConfig.getLastStory(code);
+        const story = this.stories.find(s => s.id === lastId && s.lang === code)
+            || this.stories.find(s => s.lang === code);
+        if (!story) return;
+        const chapters = storyChapters(story).length;
+        this.onPick(story.id, Math.min(AppConfig.getChapter(story.id), chapters - 1));
     }
 
     /** Load stories and languages; returns the story and chapter to start with. */
@@ -98,6 +124,8 @@ class StoriesPanel {
             story = stories.find(s => s.lang === lang) || stories[0];
         }
         if (!story) return null;
+        this.lang = story.lang;
+        this.fillLangSelect();
         const chapters = storyChapters(story).length;
         const chapter = Math.min(AppConfig.getChapter(story.id), chapters - 1);
         return { id: story.id, chapter };
@@ -111,6 +139,8 @@ class StoriesPanel {
         if (story) {
             this.lang = story.lang;
             AppConfig.setStoryLang(story.lang);
+            AppConfig.setLastStory(story.lang, id);
+            if (this.langSelect.value !== story.lang) this.langSelect.value = story.lang;
         }
     }
 
@@ -121,7 +151,6 @@ class StoriesPanel {
 
     open() {
         const current = this.stories.find(s => s.id === this.currentId);
-        this.lang = current ? current.lang : this.lang;
         this.expanded = current && storyChapters(current).length > 1 ? current.id : '';
         this.render();
         Sheets.open(this.node);
@@ -129,24 +158,7 @@ class StoriesPanel {
     }
 
     render() {
-        // Language tabs
-        this.tabs.innerHTML = '';
-        this.languages.forEach(l => {
-            const b = el('button', l.code === this.lang ? 'a' : '');
-            b.type = 'button';
-            b.setAttribute('role', 'tab');
-            b.setAttribute('aria-selected', String(l.code === this.lang));
-            b.lang = l.code;
-            b.append(`${l.flag ? l.flag + ' ' : ''}${l.nativeName} `, el('small', '', String(this.stories.filter(s => s.lang === l.code).length)));
-            b.addEventListener('click', () => {
-                this.lang = l.code;
-                AppConfig.setStoryLang(l.code);
-                this.render();
-            });
-            this.tabs.appendChild(b);
-        });
-
-        // Level chips
+        // Level chips (stories in the language chosen in Settings)
         const inLang = this.stories.filter(s => s.lang === this.lang);
         const levels = LEVEL_ORDER.filter(lv => inLang.some(s => s.level === lv));
         if (this.level && !levels.includes(this.level)) this.level = '';

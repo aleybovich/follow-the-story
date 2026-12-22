@@ -81,6 +81,26 @@
             localStorage.setItem('app-story-lang', lang);
         },
 
+        // Last story opened in each story language
+        getLastStory(lang) {
+            try {
+                return JSON.parse(localStorage.getItem('app-last-story') || '{}')[lang] || '';
+            } catch (e) {
+                return '';
+            }
+        },
+
+        setLastStory(lang, id) {
+            let map = {};
+            try {
+                map = JSON.parse(localStorage.getItem('app-last-story') || '{}');
+            } catch (e) {
+                // start over
+            }
+            map[lang] = id;
+            localStorage.setItem('app-last-story', JSON.stringify(map));
+        },
+
         // Chapter the reader is on, per story id
         getChapter(id) {
             try {
