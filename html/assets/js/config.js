@@ -25,7 +25,6 @@
         voiceByLang: {}, // story language -> chosen voice name
         rate: 0.8,
         pauseMs: 300,
-        followToggle: true
     };
 
     try {

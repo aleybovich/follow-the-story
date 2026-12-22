@@ -250,7 +250,6 @@ class UI {
         this.stopBtn = document.getElementById("stopBtn");
         this.progressBar = document.getElementById("progressBar");
         this.progressBarWrapper = document.querySelector(".progress-bar-wrapper");
-        this.followToggle = document.getElementById("followToggle");
         this.storySelect = document.getElementById("storySelect");
         this.storyLangSelect = document.getElementById("storyLangSelect");
         this.stopBtnText = document.getElementById("stopBtnText");
@@ -270,17 +269,6 @@ class UI {
 
         this.pauseSlider.addEventListener('input', (e) => {
             this.pauseValue.textContent = e.target.value + 'ms';
-            this.saveSettings();
-        });
-
-        this.followToggle.addEventListener('change', () => {
-            this.toggleProgressBar(this.followToggle.checked);
-            if (!this.followToggle.checked) {
-                this.clearHighlights();
-            } else {
-                const event = new CustomEvent('followToggleChanged', { detail: { checked: this.followToggle.checked } });
-                document.dispatchEvent(event);
-            }
             this.saveSettings();
         });
 
@@ -331,10 +319,6 @@ class UI {
     }
 
     highlightChunk(index) {
-        if (!this.followToggle.checked) {
-            this.clearHighlights();
-            return;
-        }
         const spans = this.storyEl.querySelectorAll('span.story-chunk');
         spans.forEach((span, i) => {
             if (i === index) {
@@ -487,20 +471,10 @@ class UI {
         };
     }
 
-    toggleProgressBar(show) {
-        if (this.progressBarWrapper) {
-            this.progressBarWrapper.style.visibility = show ? 'visible' : 'hidden';
-            this.progressBarWrapper.style.opacity = show ? '1' : '0';
-            this.progressBarWrapper.style.transition = 'opacity 0.3s ease';
-        }
-
-    }
-
     saveSettings() {
         const settings = {
             rate: parseFloat(this.rateSlider.value),
-            pauseMs: parseInt(this.pauseSlider.value),
-            followToggle: this.followToggle.checked
+            pauseMs: parseInt(this.pauseSlider.value)
         };
         AppConfig.saveSettings(settings);
     }
@@ -517,11 +491,6 @@ class UI {
             this.pauseSlider.value = settings.pauseMs;
             this.pauseValue.textContent = settings.pauseMs + 'ms';
         }
-
-        if (settings.followToggle !== undefined) {
-            this.followToggle.checked = settings.followToggle;
-            this.toggleProgressBar(settings.followToggle);
-        }
     }
 }
 
@@ -531,12 +500,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const ui = new UI();
     const player = new StoryPlayer(ui);
 
-    // Listen for toggle changes to update highlight immediately if needed
-    document.addEventListener('followToggleChanged', (e) => {
-        if (e.detail.checked && player.isPlaying && !player.isPaused) {
-            ui.highlightChunk(player.currentChunkIndex);
-        }
-    });
 
     // Interface language changed: relabel controls and voices, and show
     // vocabulary meanings in the new language
