@@ -41,6 +41,8 @@ class Practice {
         this.input.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
+                // Stop here, or the page's Enter-for-next handler would skip the result
+                e.stopPropagation();
                 this.check();
             }
         });
