@@ -207,30 +207,31 @@ class Practice {
         const used = { marks: false, wrong: false, extra: false };
         const mark = (cls, word) => `<span class="${cls}">${escapeHtml(word)}</span>`;
 
-        // Word by word: the right sentence and what was typed, with the same marks
+        // Line the typed words up with the right ones; mark the same words in both views
         const right = [];
         const typed = [];
-        correctWords.forEach((word, i) => {
-            const mine = userWords[i] || '';
-            const result = compareWords(mine, word, this.lang);
-            if (result === 'correct') {
-                right.push(escapeHtml(word));
+        const gap = '<span class="ww wgap" role="img" aria-label="—"></span>';
+        alignWords(userWords, correctWords, this.lang).forEach(({ op, typed: mine, expected }) => {
+            if (op === 'correct') {
+                right.push(escapeHtml(expected));
                 typed.push(escapeHtml(mine));
-            } else if (result === 'marks') {
+            } else if (op === 'marks') {
                 used.marks = true;
-                right.push(mark('wm', word));
+                right.push(mark('wm', expected));
                 typed.push(mark('wm', mine));
-            } else {
+            } else if (op === 'wrong') {
                 used.wrong = true;
-                right.push(mark('ww', word));
-                typed.push(mine ? mark('ww', mine) : '<span class="ww wgap" role="img" aria-label="—"></span>');
+                right.push(mark('ww', expected));
+                typed.push(mark('ww', mine));
+            } else if (op === 'missing') {
+                used.wrong = true;
+                right.push(mark('ww', expected));
+                typed.push(gap);
+            } else {
+                used.extra = true;
+                right.push(mark('wx', mine));
+                typed.push(mark('wx', mine));
             }
-        });
-        // Words typed beyond the end of the sentence
-        userWords.slice(correctWords.length).forEach(w => {
-            used.extra = true;
-            right.push(mark('wx', w));
-            typed.push(mark('wx', w));
         });
         this.feedbackText.innerHTML = right.join(' ');
         this.typedText.innerHTML = typed.join(' ');

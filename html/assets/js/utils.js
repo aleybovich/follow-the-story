@@ -103,6 +103,74 @@ function compareWords(typed, expected, lang) {
     return 'wrong';
 }
 
+/** Letter-level edit distance between two strings. */
+function letterDistance(a, b) {
+    const x = Array.from(a), y = Array.from(b);
+    let prev = Array.from({ length: y.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= x.length; i++) {
+        const row = [i];
+        for (let j = 1; j <= y.length; j++) {
+            row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+        }
+        prev = row;
+    }
+    return prev[y.length];
+}
+
+/**
+ * Line up the typed words with the right words, so a skipped or added word
+ * marks only that word. Word-level edit distance: an exact match costs 0, an
+ * accent-only slip 1, a missing or extra word 2, and a wrong word 2 to 3
+ * (cheaper the closer it looks), so a misspelling pairs with its own word
+ * rather than counting as one missing and one extra.
+ * @returns {{op: 'correct'|'marks'|'wrong'|'missing'|'extra', typed: string, expected: string}[]}
+ */
+function alignWords(typedWords, correctWords, lang) {
+    const T = typedWords, C = correctWords;
+    const n = T.length, m = C.length;
+    const GAP = 2;
+    const pair = (t, c) => {
+        const result = compareWords(t, c, lang);
+        if (result === 'correct') return { op: result, cost: 0 };
+        if (result === 'marks') return { op: result, cost: 1 };
+        const a = stripMarks(normalizeWord(t, lang)), b = stripMarks(normalizeWord(c, lang));
+        const len = Math.max(Array.from(a).length, Array.from(b).length, 1);
+        return { op: 'wrong', cost: 2 + letterDistance(a, b) / len };
+    };
+
+    // cost[i][j]: best cost of lining up typed words from i and right words from j
+    const cost = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+    const pairs = Array.from({ length: n + 1 }, () => new Array(m + 1));
+    for (let i = n; i >= 0; i--) cost[i][m] = (n - i) * GAP;
+    for (let j = m; j >= 0; j--) cost[n][j] = (m - j) * GAP;
+    for (let i = n - 1; i >= 0; i--) {
+        for (let j = m - 1; j >= 0; j--) {
+            const p = pair(T[i], C[j]);
+            pairs[i][j] = p;
+            cost[i][j] = Math.min(cost[i + 1][j + 1] + p.cost, cost[i][j + 1] + GAP, cost[i + 1][j] + GAP);
+        }
+    }
+
+    // Walk forward. On a tie pair words first, so a repeated or missing word
+    // is marked at its later place; then prefer a missing word over an extra.
+    const ops = [];
+    const eq = (a, b) => Math.abs(a - b) < 1e-9;
+    let i = 0, j = 0;
+    while (i < n || j < m) {
+        if (i < n && j < m && eq(cost[i][j], cost[i + 1][j + 1] + pairs[i][j].cost)) {
+            ops.push({ op: pairs[i][j].op, typed: T[i], expected: C[j] });
+            i++; j++;
+        } else if (j < m && eq(cost[i][j], cost[i][j + 1] + GAP)) {
+            ops.push({ op: 'missing', typed: '', expected: C[j] });
+            j++;
+        } else {
+            ops.push({ op: 'extra', typed: T[i], expected: '' });
+            i++;
+        }
+    }
+    return ops;
+}
+
 function escapeRegExp(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
