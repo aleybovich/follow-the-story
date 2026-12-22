@@ -14,6 +14,7 @@ class Practice {
         this.checkBtn = document.getElementById('checkBtn');
         this.feedbackArea = document.getElementById('feedbackArea');
         this.feedbackText = document.getElementById('feedbackText');
+        this.typedText = document.getElementById('typedText');
         this.feedbackKey = document.getElementById('feedbackKey');
         this.doneMessage = document.getElementById('doneMessage');
         this.chapterBarEl = document.getElementById('chapterBar');
@@ -34,6 +35,7 @@ class Practice {
         this.playBtn.addEventListener('click', () => this.play(1));
         this.slowBtn.addEventListener('click', () => this.play(SLOW_FACTOR));
         this.checkBtn.addEventListener('click', () => this.check());
+        this.setupHold();
         document.getElementById('againBtn').addEventListener('click', () => this.again());
         document.getElementById('nextBtn').addEventListener('click', () => this.next());
         this.input.addEventListener('keydown', (e) => {
@@ -43,7 +45,8 @@ class Practice {
             }
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !this.feedbackArea.hidden && document.activeElement !== this.input) {
+            if (e.key === 'Enter' && !this.feedbackArea.hidden && document.activeElement !== this.input
+                && document.activeElement !== this.holdBtn) {
                 e.preventDefault();
                 this.next();
             }
@@ -82,6 +85,7 @@ class Practice {
             const dir = this.stories.dirOf(this.lang);
             setTextLang(this.input, this.lang, dir);
             setTextLang(this.feedbackText, this.lang, dir);
+            setTextLang(this.typedText, this.lang, dir);
             setTextLang(this.doneText, this.lang, dir);
             this.showChapter(Math.min(chapter || 0, storyChapters(this.story).length - 1));
         } catch (error) {
@@ -123,6 +127,7 @@ class Practice {
         this.input.hidden = finished;
         this.checkBtn.hidden = finished;
         this.feedbackArea.hidden = true;
+        this.setHold(false);
         this.playBtn.disabled = finished;
         this.slowBtn.disabled = finished;
         this.doneMessage.hidden = !finished;
@@ -157,30 +162,78 @@ class Practice {
         speakSoon(utter, () => this.currentUtterance === utter);
     }
 
+    /** "Hold to see what I typed": shows the learner's words only while pressed. */
+    setupHold() {
+        this.holdBtn = document.getElementById('holdBtn');
+        this.swap = document.getElementById('answerSwap');
+        const btn = this.holdBtn;
+        btn.addEventListener('pointerdown', (e) => {
+            if (e.button) return;
+            e.preventDefault();
+            try { btn.setPointerCapture(e.pointerId); } catch (x) { /* not supported */ }
+            this.setHold(true);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave'].forEach(ev =>
+            btn.addEventListener(ev, () => this.setHold(false)));
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+        btn.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                if (!e.repeat) this.setHold(true);
+            }
+        });
+        btn.addEventListener('keyup', (e) => {
+            if (e.key === ' ' || e.key === 'Enter') this.setHold(false);
+        });
+        btn.addEventListener('blur', () => this.setHold(false));
+        window.addEventListener('blur', () => this.setHold(false));
+        document.addEventListener('visibilitychange', () => this.setHold(false));
+    }
+
+    setHold(on) {
+        if (!this.swap) return;
+        this.swap.classList.toggle('hold', on);
+        this.holdBtn.classList.toggle('down', on);
+        this.swap.querySelector('.pr').setAttribute('aria-hidden', String(on));
+        this.swap.querySelector('.py').setAttribute('aria-hidden', String(!on));
+    }
+
     check() {
         if (this.current >= this.chunks.length || !this.feedbackArea.hidden) return;
         const userWords = splitWords(this.input.value);
         const correctWords = splitWords(this.chunks[this.current]);
         const used = { marks: false, wrong: false, extra: false };
+        const mark = (cls, word) => `<span class="${cls}">${escapeHtml(word)}</span>`;
 
-        // The original sentence, spelled correctly: only missed words are coloured
-        let html = correctWords.map((word, i) => {
-            const result = compareWords(userWords[i] || '', word, this.lang);
-            if (result === 'correct') return escapeHtml(word);
-            if (result === 'marks') {
+        // Word by word: the right sentence and what was typed, with the same marks
+        const right = [];
+        const typed = [];
+        correctWords.forEach((word, i) => {
+            const mine = userWords[i] || '';
+            const result = compareWords(mine, word, this.lang);
+            if (result === 'correct') {
+                right.push(escapeHtml(word));
+                typed.push(escapeHtml(mine));
+            } else if (result === 'marks') {
                 used.marks = true;
-                return `<span class="wm">${escapeHtml(word)}</span>`;
+                right.push(mark('wm', word));
+                typed.push(mark('wm', mine));
+            } else {
+                used.wrong = true;
+                right.push(mark('ww', word));
+                typed.push(mine ? mark('ww', mine) : '<span class="ww wgap" role="img" aria-label="—"></span>');
             }
-            used.wrong = true;
-            return `<span class="ww">${escapeHtml(word)}</span>`;
-        }).join(' ');
+        });
         // Words typed beyond the end of the sentence
-        if (userWords.length > correctWords.length) {
+        userWords.slice(correctWords.length).forEach(w => {
             used.extra = true;
-            html += ' ' + userWords.slice(correctWords.length)
-                .map(w => `<span class="wx">${escapeHtml(w)}</span>`).join(' ');
-        }
-        this.feedbackText.innerHTML = html;
+            right.push(mark('wx', w));
+            typed.push(mark('wx', w));
+        });
+        this.feedbackText.innerHTML = right.join(' ');
+        this.typedText.innerHTML = typed.join(' ');
+        this.setHold(false);
+        this.holdBtn.hidden = !(used.marks || used.wrong || used.extra);
 
         this.feedbackKey.innerHTML = '';
         const key = (cls, text) => {

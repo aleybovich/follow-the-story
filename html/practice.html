@@ -19,8 +19,18 @@
             <textarea id="userInput" rows="3" placeholder="Type what you hear..." data-i18n-placeholder="practice_placeholder" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea>
             <button type="button" class="pgo" id="checkBtn"><svg class="ic sm"><use href="#i-check"/></svg><span data-i18n="check_btn">Check</span></button>
             <div id="feedbackArea" hidden>
-                <p class="pans" id="feedbackText"></p>
+                <div class="pswap" id="answerSwap">
+                    <div class="pr">
+                        <p class="plab" data-i18n="right_sentence">Right sentence</p>
+                        <p class="pans" id="feedbackText"></p>
+                    </div>
+                    <div class="py" aria-hidden="true">
+                        <p class="plab" data-i18n="you_typed">You typed</p>
+                        <p class="pans" id="typedText"></p>
+                    </div>
+                </div>
                 <div class="pkey" id="feedbackKey"></div>
+                <button type="button" class="pflip" id="holdBtn" hidden><svg class="ic sm"><use href="#i-pen"/></svg><span data-i18n="hold_typed">Hold to see what I typed</span></button>
             </div>
             <p class="pdone" id="doneMessage" hidden></p>
         </div>
