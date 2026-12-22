@@ -1,79 +1,44 @@
 {{define "title"}}Practice{{end}}
 
 {{define "styles"}}
-<link rel="stylesheet" href="assets/css/practice.css?v={{.BuildNum}}">
+<link rel="stylesheet" href="assets/css/app.css?v={{.BuildNum}}">
 {{end}}
 
 {{define "content"}}
-<div class="container">
-    <div class="columns is-centered">
-        <div class="column is-10-tablet is-8-desktop">
-            <div class="main-content-wrapper">
-                <!-- Story Selector Header -->
-                <div class="page-header">
-                    <div class="select is-medium">
-                        <select id="storySelect">
-                            <option value="">Loading...</option>
-                        </select>
-                    </div>
-                    <a href="study.html" class="button is-info is-medium">
-                        <span class="icon"><i class="fa-solid fa-book-open"></i></span>
-                        <span data-i18n="study_btn">Study</span>
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div class="card-content">
-                        <div class="content">
-                            <div id="chapterNav" class="chapter-nav" hidden></div>
-                            <div class="progress-header">
-                                <div class="progress-left">
-                                    <button id="playBtn" class="button is-warning is-medium">
-                                        <span class="icon is-small"><i class="fa-solid fa-volume-high"></i></span>
-                                    </button>
-                                </div>
-                                <div class="buttons has-addons actions">
-                                    <button id="checkBtn" class="button is-success is-medium" style="display: none">
-                                        <span class="icon is-small"><i class="fa-solid fa-check"></i></span>
-                                        <span data-i18n="check_btn">Check</span>
-                                    </button>
-                                    <button id="nextBtn" class="button is-primary is-medium" style="display: none">
-                                        <span class="icon is-small"><i class="fa-solid fa-arrow-right"></i></span>
-                                        <span data-i18n="next_btn">Next</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- Progress bar with centered text -->
-                            <div class="progress-bar-wrapper">
-                                <progress id="progressBar" class="progress is-primary is-large" value="0"
-                                    max="100"></progress>
-                                <span id="progressText" class="progress-text">0 / 0</span>
-                            </div>
-
-                            <!-- Input area with inline feedback overlay -->
-                            <p id="voiceNotice" class="notification is-warning is-light voice-notice" hidden></p>
-                            <div class="field input-field-container">
-                                <div class="control">
-                                    <textarea id="userInput" class="textarea is-medium" rows="5"
-                                        placeholder="Type what you hear..."
-                                        data-i18n-placeholder="practice_placeholder"></textarea>
-                                    <div id="feedbackArea" class="feedback-overlay" style="display: none;">
-                                        <div id="feedbackText"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+{{template "icons" .}}
+<div class="app">
+    {{template "topbar" .}}
+    <main class="practice" id="practiceBody">
+        <div class="done-text" id="doneText"></div>
+        <div class="pcard" id="practiceCard">
+            <div class="pl">
+                <button type="button" class="pplay" id="playBtn" data-i18n-aria-label="listen_btn" aria-label="Listen"><svg class="ic"><use href="#i-spk"/></svg></button>
+                <div class="pl-text"><span id="sentenceLabel"></span><small data-i18n="tap_to_hear">Tap to hear it again</small></div>
+                <button type="button" class="ptur" id="slowBtn" data-i18n-aria-label="play_slower" aria-label="Play slower"><svg class="ic"><use href="#i-turtle"/></svg></button>
             </div>
+            <textarea id="userInput" rows="3" placeholder="Type what you hear..." data-i18n-placeholder="practice_placeholder" autocapitalize="sentences" autocomplete="off" spellcheck="false"></textarea>
+            <button type="button" class="pgo" id="checkBtn"><svg class="ic sm"><use href="#i-check"/></svg><span data-i18n="check_btn">Check</span></button>
+            <div id="feedbackArea" hidden>
+                <p class="pans" id="feedbackText"></p>
+                <div class="pkey" id="feedbackKey"></div>
+            </div>
+            <p class="pdone" id="doneMessage" hidden></p>
         </div>
-    </div>
-    {{end}}
+    </main>
+    <footer class="dock">
+        {{template "chapterbar" .}}
+        <div class="capsule act" id="practiceActions" hidden>
+            <button type="button" class="obtn s" id="againBtn"><svg class="ic sm"><use href="#i-retry"/></svg><span data-i18n="again_btn">Again</span></button>
+            <button type="button" class="obtn p" id="nextBtn"><span data-i18n="next_sentence">Next sentence</span><svg class="ic sm"><use href="#i-cr"/></svg></button>
+        </div>
+    </footer>
+</div>
+{{template "sheets" .}}
+{{end}}
 
-    {{define "scripts"}}
-    <script src="assets/js/practice.js?v={{.BuildNum}}"></script>
-    {{end}}
+{{define "scripts"}}
+<script src="assets/js/stories.js?v={{.BuildNum}}"></script>
+<script src="assets/js/practice.js?v={{.BuildNum}}"></script>
+{{end}}
 
-    {{template "base" .}}
+{{template "base" .}}

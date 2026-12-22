@@ -225,7 +225,6 @@ function fillVoiceSelect(select, voices, storyLang, savedName) {
 /** Show or hide the "no voice for this language" notice. */
 function showVoiceNotice(el, show) {
     if (!el) return;
-    el.textContent = show ? t('no_voice_notice') : '';
     el.hidden = !show;
 }
 

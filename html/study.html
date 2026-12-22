@@ -1,66 +1,23 @@
 {{define "title"}}Study{{end}}
 
 {{define "styles"}}
-<link rel="stylesheet" href="assets/css/study.css?v={{.BuildNum}}">
+<link rel="stylesheet" href="assets/css/app.css?v={{.BuildNum}}">
 {{end}}
 
 {{define "content"}}
-<div class="container">
-    <div class="columns is-centered">
-        <div class="column is-10-tablet is-8-desktop">
-            <div class="main-content-wrapper">
-                <!-- Story Selector Header -->
-                <div class="page-header">
-                    <div class="select is-medium">
-                        <select id="storySelect">
-                            <option value="">Loading...</option>
-                        </select>
-                    </div>
-                    <a href="practice.html" class="button is-primary is-medium">
-                        <span class="icon"><i class="fa-solid fa-pen-to-square"></i></span>
-                        <span data-i18n="practice_btn">Practice</span>
-                    </a>
-                </div>
-
-                <div class="card">
-                    <div class="card-content">
-                        <div class="content">
-
-                            <p id="voiceNotice" class="notification is-warning is-light voice-notice" hidden></p>
-                            <div id="chapterNav" class="chapter-nav" hidden></div>
-                            <div id="story"></div>
-
-                            <div class="progress-container"
-                                style="display: flex; align-items: center; gap: 1rem; margin-top: 1rem;">
-                                <div class="progress-bar-wrapper" style="flex-grow: 1;">
-                                    <progress id="progressBar" class="progress is-primary" value="0" max="100"
-                                        style="margin-bottom: 0;">0%</progress>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="control-panel">
-                    <div class="player-controls">
-                        <button id="playBtn" class="button is-success is-large">
-                            <span id="playBtnIcon" class="icon"><i class="fa-solid fa-play"></i></span>
-                            <span id="playBtnText" data-i18n="play_btn">Play</span>
-                        </button>
-                        <button id="stopBtn" class="button is-danger is-large" disabled>
-                            <span class="icon"><i class="fa-solid fa-stop"></i></span>
-                            <span id="stopBtnText" data-i18n="stop_btn">Stop</span>
-                        </button>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-    </div>
+{{template "icons" .}}
+<div class="app">
+    {{template "topbar" .}}
+    <main class="reader" id="story"></main>
+    <footer class="dock">
+        {{template "chapterbar" .}}
+    </footer>
 </div>
+{{template "sheets" .}}
 {{end}}
 
 {{define "scripts"}}
+<script src="assets/js/stories.js?v={{.BuildNum}}"></script>
 <script src="assets/js/study.js?v={{.BuildNum}}"></script>
 {{end}}
 

@@ -1,370 +1,92 @@
-class StoryPlayer {
-    constructor(ui) {
-        this.ui = ui;
+// Read screen: the whole chapter as a scrolling page, one Play/Pause button.
+
+class Reader {
+    constructor() {
+        this.storyEl = document.getElementById('story');
+        this.playBtn = document.getElementById('playBtn');
+        this.voiceSelect = document.getElementById('voiceSelect');
+        this.voiceNotice = document.getElementById('voiceNotice');
+
         this.voices = [];
-        this.isPaused = false;
-        this.isPlaying = false;
-        this.currentChunkIndex = 0;
-        this.chunks = [];
-        this.chunkEnded = false;
-        this.pauseTimeout = null;
         this.story = null;
         this.view = null; // the chapter being shown: { lang, text, vocabulary }
         this.chapterIndex = 0;
-        this.chapterNav = new ChapterNav(document.getElementById('chapterNav'), (i) => this.showChapter(i));
-        this.originalStoryText = '';
+        this.chunks = [];
+        this.current = 0;       // sentence being read or next to read
+        this.state = 'stopped'; // stopped | playing | paused
+        this.chunkEnded = false;
         this.playOnce = false;
+        this.pauseTimeout = null;
         this.currentUtterance = null;
 
-        // Bind methods
-        this.populateVoices = this.populateVoices.bind(this);
-        this.speakChunk = this.speakChunk.bind(this);
-        this.fetchStories = this.fetchStories.bind(this);
-        this.loadStory = this.loadStory.bind(this);
+        this.stories = new StoriesPanel((id, chapter) => this.loadStory(id, chapter));
+        this.chapterBar = new ChapterBar((i) => this.showChapter(i));
 
-        // Initialize
-        watchVoices(this.populateVoices);
-        this.fetchStories();
+        this.playBtn.addEventListener('click', () => this.toggle());
+        this.voiceSelect.addEventListener('change', () => {
+            if (this.lang) AppConfig.setVoiceFor(this.lang, this.voiceSelect.value);
+        });
+        this.storyEl.addEventListener('scroll', () => hideTooltips(), { passive: true });
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.translatable')) hideTooltips();
+        });
+        document.addEventListener('appLanguageChanged', () => {
+            this.updateVoices();
+            this.setButton();
+            if (this.view && this.state !== 'playing') this.render();
+        });
+
+        watchVoices((voices) => {
+            this.voices = voices;
+            this.updateVoices();
+        });
+        this.start();
     }
 
     get lang() {
         return this.story ? this.story.lang : '';
     }
 
-    populateVoices(voices) {
-        this.voices = voices || speechSynthesis.getVoices();
-        this.ui.updateVoiceList(this.voices, this.lang);
+    async start() {
+        const first = await this.stories.load();
+        if (first) this.loadStory(first.id, first.chapter);
     }
 
-    async fetchStories() {
+    async loadStory(id, chapter) {
         try {
-            this.picker = new StoryPicker(this.ui.storyLangSelect, this.ui.storySelect, this.loadStory);
-            await this.picker.init();
-        } catch (error) {
-            console.error('Error fetching stories:', error);
-        }
-    }
-
-    async loadStory(id) {
-        try {
-            // Stop current playback
-            this.stop();
-
             const response = await fetch(`/stories/${encodeURIComponent(id)}`);
             if (!response.ok) throw new Error('Failed to fetch story');
-            const story = await response.json();
-
-            this.story = story; // Store full story object
-            this.ui.textDir = this.picker ? this.picker.dirOf(story.lang) : 'auto';
-            this.ui.updateVoiceList(this.voices, story.lang);
-
-            // Save current story
-            AppConfig.setCurrentStory(story.id);
-
-            const saved = AppConfig.getChapter(story.id);
-            this.showChapter(saved < storyChapters(story).length ? saved : 0);
+            this.story = await response.json();
+            AppConfig.setCurrentStory(this.story.id);
+            this.updateVoices();
+            this.showChapter(Math.min(chapter || 0, storyChapters(this.story).length - 1));
         } catch (error) {
             console.error('Error loading story:', error);
         }
     }
 
-    // Show one chapter (or the whole text of a story without chapters)
     showChapter(index) {
         this.stop();
         this.chapterIndex = index;
         this.view = chapterView(this.story, index);
-        this.originalStoryText = this.view.text;
+        this.chunks = parseChunks(this.view.text, this.lang);
+        this.current = 0;
         AppConfig.setChapter(this.story.id, index);
-        this.ui.resetStoryText(this.originalStoryText, this.view);
-        this.ui.storyEl.scrollTop = 0;
-        if (this.chapterNav) this.chapterNav.show(this.story, index);
+        this.stories.setCurrent(this.story.id, index);
+        this.chapterBar.show(this.story, index);
+        this.render();
+        this.storyEl.scrollTop = 0;
+        this.progress();
     }
 
-    play(voiceName, rate, pauseMs) {
-        if (!canSpeak(this.voices, this.lang)) {
-            showVoiceNotice(this.ui.voiceNotice, true);
-            return;
-        }
-        // Parse story into chunks
-        this.chunks = parseChunks(this.originalStoryText, this.lang);
-        this.currentChunkIndex = 0;
-        this.isPlaying = true;
-        this.isPaused = false;
-        this.playOnce = false;
+    // ----- text -----
 
-        this.ui.setControlsState('playing');
-
-        this.speakChunk(voiceName, rate, pauseMs);
-    }
-
-    // Pausing cancels the current sentence and resume speaks it again.
-    // The browser's own speechSynthesis.pause()/resume() is unreliable: in
-    // Chrome on macOS, speech queued after a pause can switch to the default
-    // (English) voice and stay there.
-    pause() {
-        this.isPaused = true;
-        if (this.pauseTimeout) {
-            clearTimeout(this.pauseTimeout);
-            this.pauseTimeout = null;
-        }
-        if (!this.chunkEnded) {
-            this.currentUtterance = null; // its cancel event is now stale
-            cancelSpeech();
-        }
-        this.ui.setControlsState('paused');
-    }
-
-    resume(voiceName, rate, pauseMs) {
-        if (this.isPaused) {
-            this.isPaused = false;
-            this.ui.setControlsState('playing');
-
-            if (this.chunkEnded) {
-                // Chunk finished, move to next
-                this.currentChunkIndex++;
-
-                if (this.currentChunkIndex >= this.chunks.length) {
-                    this.reset();
-                    return;
-                }
-            }
-            // Speak the next sentence, or the interrupted one from its start
-            this.speakChunk(voiceName, rate, pauseMs);
-        }
-    }
-
-    stop() {
-        this.currentUtterance = null;
-        cancelSpeech();
-        this.reset();
-    }
-
-    reset() {
-        this.isPlaying = false;
-        this.isPaused = false;
-        this.chunkEnded = false;
-        this.currentChunkIndex = 0;
-        this.chunks = [];
-
-        if (this.pauseTimeout) {
-            clearTimeout(this.pauseTimeout);
-            this.pauseTimeout = null;
-        }
-
-        if (this.view) this.ui.resetStoryText(this.originalStoryText, this.view);
-        this.ui.setControlsState('stopped');
-        this.ui.updateProgress(0);
-    }
-
-    speakChunk(voiceName, rate, pauseMs) {
-        if (!this.isPlaying || this.currentChunkIndex >= this.chunks.length) {
-            if (this.currentChunkIndex >= this.chunks.length) {
-                this.reset();
-            }
-            return;
-        }
-
-        if (this.isPaused) return;
-
-        this.chunkEnded = false;
-        const chunk = this.chunks[this.currentChunkIndex];
-
-        this.ui.highlightChunk(this.currentChunkIndex);
-        this.ui.updateProgress((this.currentChunkIndex / this.chunks.length) * 100);
-
-        const utter = makeUtterance(chunk, this.lang, this.voices, voiceName, rate);
-        this.currentUtterance = utter;
-
-        utter.onend = () => {
-            // Ignore stale events from previous or cancelled utterances
-            if (this.currentUtterance !== utter) return;
-            this.chunkEnded = true;
-
-            if (!this.isPlaying) return;
-
-            if (this.playOnce) {
-                this.pause();
-                this.playOnce = false;
-                return;
-            }
-
-            // Determine pause duration
-            let currentPauseMs = pauseMs;
-
-            this.pauseTimeout = setTimeout(() => {
-                if (!this.isPaused && this.isPlaying) {
-                    this.currentChunkIndex++;
-                    this.speakChunk(voiceName, rate, pauseMs);
-                }
-            }, currentPauseMs);
-        };
-
-        speakSoon(utter, () => this.currentUtterance === utter && this.isPlaying);
-    }
-
-    playFromIndex(index) {
-        if (!canSpeak(this.voices, this.lang)) {
-            showVoiceNotice(this.ui.voiceNotice, true);
-            return;
-        }
-        // Stop current playback but don't fully reset UI state yet
-        this.currentUtterance = null;
-        cancelSpeech();
-        if (this.pauseTimeout) {
-            clearTimeout(this.pauseTimeout);
-            this.pauseTimeout = null;
-        }
-
-        // If we haven't parsed chunks yet (e.g. stopped state), parse them now
-        if (this.chunks.length === 0) {
-            this.chunks = parseChunks(this.originalStoryText, this.lang);
-        }
-
-        if (index >= 0 && index < this.chunks.length) {
-            this.currentChunkIndex = index;
-            this.isPlaying = true;
-            this.isPaused = false;
-            this.chunkEnded = false;
-            this.playOnce = true;
-
-            this.ui.setControlsState('playing');
-
-            // Get current settings
-            const { voiceName, rate, pauseMs } = this.ui.getSettings();
-            this.speakChunk(voiceName, rate, pauseMs);
-        }
-    }
-}
-
-class UI {
-    constructor() {
-        this.storyEl = document.getElementById("story");
-        this.voiceSelect = document.getElementById("voiceSelect");
-        this.rateSlider = document.getElementById("rateSlider");
-        this.pauseSlider = document.getElementById("pauseSlider");
-        this.rateValue = document.getElementById("rateValue");
-        this.pauseValue = document.getElementById("pauseValue");
-        this.playBtn = document.getElementById("playBtn");
-        this.playBtnIcon = document.getElementById("playBtnIcon");
-        this.playBtnText = document.getElementById("playBtnText");
-        this.stopBtn = document.getElementById("stopBtn");
-        this.progressBar = document.getElementById("progressBar");
-        this.progressBarWrapper = document.querySelector(".progress-bar-wrapper");
-        this.storySelect = document.getElementById("storySelect");
-        this.storyLangSelect = document.getElementById("storyLangSelect");
-        this.stopBtnText = document.getElementById("stopBtnText");
-        this.voiceNotice = document.getElementById("voiceNotice");
-        this.storyLang = '';
-        this.controlsState = 'stopped';
-
-        this.setupEventListeners();
-        this.loadSettings();
-    }
-
-    setupEventListeners() {
-        this.rateSlider.addEventListener('input', (e) => {
-            this.rateValue.textContent = parseFloat(e.target.value).toFixed(2) + 'x';
-            this.saveSettings();
-        });
-
-        this.pauseSlider.addEventListener('input', (e) => {
-            this.pauseValue.textContent = e.target.value + 'ms';
-            this.saveSettings();
-        });
-
-        this.voiceSelect.addEventListener('change', () => {
-            if (this.storyLang) AppConfig.setVoiceFor(this.storyLang, this.voiceSelect.value);
-        });
-
-        // Hide vocabulary tooltips when clicking anywhere else
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.translatable')) {
-                document.querySelectorAll('.translatable.show-translation').forEach(el => {
-                    el.classList.remove('show-translation');
-                });
-            }
-        });
-    }
-
-    updateVoiceList(voices, storyLang) {
-        this.storyLang = storyLang;
-        if (!storyLang) return;
-        const ok = fillVoiceSelect(this.voiceSelect, voices, storyLang, AppConfig.getVoiceFor(storyLang));
-        showVoiceNotice(this.voiceNotice, !ok);
-    }
-
-    setControlsState(state) {
-        this.controlsState = state;
-        if (this.stopBtnText) this.stopBtnText.textContent = t('stop_btn');
-        if (state === 'playing') {
-            this.playBtnIcon.innerHTML = '<i class="fa-solid fa-pause"></i>';
-            this.playBtnText.textContent = t('pause_btn');
-            this.playBtn.className = 'button is-warning is-large';
-            this.stopBtn.disabled = false;
-        } else if (state === 'paused') {
-            this.playBtnIcon.innerHTML = '<i class="fa-solid fa-play-pause"></i>';
-            this.playBtnText.textContent = t('resume_btn');
-            this.playBtn.className = 'button is-info is-large';
-            this.stopBtn.disabled = false;
-        } else if (state === 'stopped') {
-            this.playBtnIcon.innerHTML = '<i class="fa-solid fa-play"></i>';
-            this.playBtnText.textContent = t('play_btn');
-            this.playBtn.className = 'button is-success is-large';
-            this.stopBtn.disabled = true;
-        }
-    }
-
-    updateProgress(value) {
-        this.progressBar.value = value;
-    }
-
-    highlightChunk(index) {
-        const spans = this.storyEl.querySelectorAll('span.story-chunk');
-        spans.forEach((span, i) => {
-            if (i === index) {
-                span.classList.add('highlight');
-
-                // Use offsetTop/scrollTop for robust scrolling within the container
-                // This requires #story to have position: relative (added in CSS)
-                const container = this.storyEl;
-                const spanTop = span.offsetTop;
-                const spanBottom = spanTop + span.offsetHeight;
-                const containerScrollTop = container.scrollTop;
-                const containerHeight = container.clientHeight;
-
-                // Get padding to ensure we don't scroll text under the top padding
-                const paddingTop = parseInt(window.getComputedStyle(container).paddingTop) || 0;
-
-                // Check if span is outside the visible area
-                // We add a small buffer (e.g. 10px) to ensure we catch it before it's fully cut off
-                const isBelow = spanBottom > (containerScrollTop + containerHeight);
-                const isAbove = spanTop < containerScrollTop;
-
-                if (isBelow || isAbove) {
-                    // Scroll the element to the top of the view (paging effect)
-                    // Subtract padding to keep it nice
-                    container.scrollTop = spanTop - paddingTop;
-                }
-            } else {
-                span.classList.remove('highlight');
-            }
-        });
-    }
-
-    clearHighlights() {
-        const spans = this.storyEl.querySelectorAll('span.story-chunk');
-        spans.forEach(span => span.classList.remove('highlight'));
-    }
-
-    resetStoryText(originalText, storyData) {
-        const lang = storyData ? storyData.lang : '';
-        // Same sentences as playback, so highlights line up
-        const layout = parseStoryLayout(originalText, lang);
-        // Vocabulary meanings in the learner's (interface) language
-        const vocab = vocabularyFor(storyData, window.APP_LANG);
-
-        setTextLang(this.storyEl, lang, this.textDir);
+    render() {
+        const layout = parseStoryLayout(this.view.text, this.lang);
+        const vocab = vocabularyFor(this.view, window.APP_LANG);
         this.storyEl.innerHTML = '';
+        setTextLang(this.storyEl, this.lang, this.stories.dirOf(this.lang));
+        renderTitles(this.storyEl, this.story, this.chapterIndex);
         layout.forEach(paragraph => {
             const p = document.createElement('p');
             p.className = 'story-para';
@@ -379,13 +101,12 @@ class UI {
             });
             this.storyEl.appendChild(p);
         });
+        if (this.state !== 'stopped') this.highlight(this.current, false);
     }
 
-    // One clickable sentence, with its vocabulary words marked
     makeSentence(chunk, index, vocab) {
         const span = document.createElement('span');
-        span.classList.add('story-chunk');
-
+        span.className = 'story-chunk';
         segmentVocabulary(chunk, vocab).forEach(seg => {
             if (!seg.translation) {
                 span.appendChild(document.createTextNode(seg.text));
@@ -393,7 +114,6 @@ class UI {
             }
             const word = document.createElement('span');
             word.className = 'translatable';
-            word.dataset.translation = seg.translation;
             word.appendChild(document.createTextNode(seg.text));
             const tip = document.createElement('span');
             tip.className = 'translation-tooltip';
@@ -402,135 +122,195 @@ class UI {
             word.appendChild(tip);
             word.addEventListener('click', (e) => {
                 e.preventDefault();
-                e.stopPropagation(); // Prevent sentence playback
-                this.toggleTranslation(word);
+                e.stopPropagation(); // a word tap shows its meaning, not playback
+                toggleTooltip(word);
             });
             span.appendChild(word);
         });
-
-        // Clicking a sentence plays just that sentence
-        span.addEventListener('click', (e) => {
-            if (!e.target.closest('.translatable')) {
-                document.dispatchEvent(new CustomEvent('chunkClicked', { detail: { index } }));
-            }
-        });
+        // Tapping a sentence reads just that sentence
+        span.addEventListener('click', () => this.playFrom(index));
         return span;
     }
 
-    toggleTranslation(el) {
-        // Hide all other tooltips
-        document.querySelectorAll('.translatable.show-translation').forEach(other => {
-            if (other !== el) other.classList.remove('show-translation');
-        });
+    highlight(index, scroll = true) {
+        this.storyEl.querySelectorAll('.story-chunk.highlight').forEach(s => s.classList.remove('highlight'));
+        const span = this.storyEl.querySelectorAll('.story-chunk')[index];
+        if (!span) return;
+        span.classList.add('highlight');
+        if (!scroll) return;
+        // Keep the sentence in view, about a third of the way down
+        const box = this.storyEl.getBoundingClientRect();
+        const r = span.getBoundingClientRect();
+        if (r.top < box.top + 8 || r.bottom > box.bottom - 8) {
+            this.storyEl.scrollTo({ top: this.storyEl.scrollTop + (r.top - box.top) - box.height * 0.3, behavior: 'smooth' });
+        }
+    }
 
-        if (el.classList.contains('show-translation')) {
-            el.classList.remove('show-translation');
+    progress() {
+        renderSegments(this.chunks.length, this.state === 'stopped' ? -1 : this.current);
+        this.chapterBar.setSentence(Math.min(this.current + 1, this.chunks.length), this.chunks.length);
+    }
+
+    // ----- voices -----
+
+    updateVoices() {
+        if (!this.lang) return;
+        const ok = fillVoiceSelect(this.voiceSelect, this.voices, this.lang, AppConfig.getVoiceFor(this.lang));
+        showVoiceNotice(this.voiceNotice, !ok);
+    }
+
+    // ----- playback -----
+
+    setButton() {
+        const playing = this.state === 'playing';
+        this.playBtn.innerHTML = '';
+        this.playBtn.appendChild(svgIcon(playing ? 'i-pause' : 'i-play'));
+        this.playBtn.setAttribute('aria-label', t(playing ? 'pause_btn' : 'play_btn'));
+        this.playBtn.classList.toggle('on', playing);
+    }
+
+    setState(state) {
+        this.state = state;
+        this.setButton();
+        this.progress();
+    }
+
+    toggle() {
+        if (this.state === 'playing') {
+            this.pause();
+        } else if (this.state === 'paused') {
+            this.resume();
+        } else {
+            this.playFromStart();
+        }
+    }
+
+    canSpeakNow() {
+        if (canSpeak(this.voices, this.lang)) return true;
+        showVoiceNotice(this.voiceNotice, true);
+        this.voiceNotice.open = true;
+        return false;
+    }
+
+    playFromStart() {
+        if (!this.canSpeakNow()) return;
+        this.current = 0;
+        this.playOnce = false;
+        this.setState('playing');
+        this.speak();
+    }
+
+    // Tapping a sentence: read it, then wait (Play carries on from the next one)
+    playFrom(index) {
+        if (!this.canSpeakNow()) return;
+        this.cancel();
+        this.clearTimer();
+        this.current = index;
+        this.playOnce = true;
+        this.setState('playing');
+        this.speak();
+    }
+
+    // Pausing cancels the sentence and resume reads it again. The browser's
+    // own pause/resume is unreliable (Chrome on macOS loses the voice).
+    pause() {
+        if (!this.chunkEnded) this.cancel();
+        this.clearTimer();
+        this.setState('paused');
+    }
+
+    resume() {
+        if (!this.canSpeakNow()) return;
+        if (this.chunkEnded) this.current++;
+        if (this.current >= this.chunks.length) {
+            this.stop();
             return;
         }
+        this.playOnce = false;
+        this.setState('playing');
+        this.speak();
+    }
 
-        el.classList.add('show-translation');
+    stop() {
+        this.cancel();
+        this.clearTimer();
+        this.current = 0;
+        this.chunkEnded = false;
+        this.playOnce = false;
+        this.storyEl.querySelectorAll('.story-chunk.highlight').forEach(s => s.classList.remove('highlight'));
+        this.setState('stopped');
+    }
 
-        const tooltip = el.querySelector('.translation-tooltip');
-        if (tooltip) {
-            const rect = el.getBoundingClientRect();
-            const tooltipRect = tooltip.getBoundingClientRect();
+    cancel() {
+        this.currentUtterance = null; // its end event is now stale
+        cancelSpeech();
+    }
 
-            // Calculate position (centered above the word)
-            let top = rect.top - tooltipRect.height - 10;
-            let left = rect.left + (rect.width / 2) - (tooltipRect.width / 2);
+    clearTimer() {
+        if (this.pauseTimeout) {
+            clearTimeout(this.pauseTimeout);
+            this.pauseTimeout = null;
+        }
+    }
 
-            // Ensure it doesn't go off screen
-            if (left < 10) left = 10;
-            if (left + tooltipRect.width > window.innerWidth - 10) {
-                left = window.innerWidth - tooltipRect.width - 10;
+    speak() {
+        if (this.state !== 'playing') return;
+        if (this.current >= this.chunks.length) {
+            this.stop();
+            return;
+        }
+        this.chunkEnded = false;
+        this.highlight(this.current);
+        this.progress();
+
+        const { voiceName, rate, pauseMs } = speechSettings();
+        const utter = makeUtterance(this.chunks[this.current], this.lang, this.voices, voiceName, rate);
+        this.currentUtterance = utter;
+        utter.onend = () => {
+            if (this.currentUtterance !== utter) return; // cancelled or replaced
+            this.chunkEnded = true;
+            if (this.state !== 'playing') return;
+            if (this.playOnce) {
+                this.playOnce = false;
+                this.setState('paused');
+                return;
             }
-
-            // If too close to top, show below
-            if (top < 10) {
-                top = rect.bottom + 10;
-                tooltip.classList.add('below');
-            } else {
-                tooltip.classList.remove('below');
-            }
-
-            tooltip.style.top = `${top}px`;
-            tooltip.style.left = `${left}px`;
-        }
-
-        // Auto hide after 3 seconds
-        setTimeout(() => {
-            el.classList.remove('show-translation');
-        }, 3000);
-    }
-
-    getSettings() {
-        return {
-            voiceName: this.voiceSelect.value,
-            rate: parseFloat(this.rateSlider.value),
-            pauseMs: parseInt(this.pauseSlider.value)
+            this.pauseTimeout = setTimeout(() => {
+                if (this.state === 'playing') {
+                    this.current++;
+                    this.speak();
+                }
+            }, pauseMs);
         };
-    }
-
-    saveSettings() {
-        const settings = {
-            rate: parseFloat(this.rateSlider.value),
-            pauseMs: parseInt(this.pauseSlider.value)
-        };
-        AppConfig.saveSettings(settings);
-    }
-
-    loadSettings() {
-        const settings = AppConfig.getSettings();
-
-        if (settings.rate) {
-            this.rateSlider.value = settings.rate;
-            this.rateValue.textContent = parseFloat(settings.rate).toFixed(2) + 'x';
-        }
-
-        if (settings.pauseMs) {
-            this.pauseSlider.value = settings.pauseMs;
-            this.pauseValue.textContent = settings.pauseMs + 'ms';
-        }
+        speakSoon(utter, () => this.currentUtterance === utter && this.state === 'playing');
     }
 }
 
+// ----- word meanings -----
+
+function hideTooltips(except) {
+    document.querySelectorAll('.translatable.show-translation').forEach(w => {
+        if (w !== except) w.classList.remove('show-translation');
+    });
+}
+
+function toggleTooltip(word) {
+    hideTooltips(word);
+    if (!word.classList.toggle('show-translation')) return;
+    const tip = word.querySelector('.translation-tooltip');
+    const r = word.getBoundingClientRect();
+    const tr = tip.getBoundingClientRect();
+    let top = r.top - tr.height - 10;
+    const left = Math.max(10, Math.min(r.left + r.width / 2 - tr.width / 2, window.innerWidth - tr.width - 10));
+    tip.classList.toggle('below', top < 10);
+    if (top < 10) top = r.bottom + 10;
+    tip.style.top = `${top}px`;
+    tip.style.left = `${left}px`;
+    setTimeout(() => word.classList.remove('show-translation'), 3000);
+}
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Main initialization
-    const ui = new UI();
-    const player = new StoryPlayer(ui);
-
-
-    // Interface language changed: relabel controls and voices, and show
-    // vocabulary meanings in the new language
-    document.addEventListener('appLanguageChanged', () => {
-        ui.setControlsState(ui.controlsState);
-        ui.updateVoiceList(player.voices, player.lang);
-        if (player.view && !player.isPlaying) {
-            ui.resetStoryText(player.originalStoryText, player.view);
-        }
-    });
-
-    document.addEventListener('chunkClicked', (e) => {
-        player.playFromIndex(e.detail.index);
-    });
-
-    // Wire up player controls
-    ui.playBtn.addEventListener('click', () => {
-        if (player.isPlaying && !player.isPaused) {
-            player.pause();
-        } else if (player.isPaused) {
-            const { voiceName, rate, pauseMs } = ui.getSettings();
-            player.resume(voiceName, rate, pauseMs);
-        } else {
-            cancelSpeech();
-            const { voiceName, rate, pauseMs } = ui.getSettings();
-            player.play(voiceName, rate, pauseMs);
-        }
-    });
-
-    ui.stopBtn.addEventListener('click', () => {
-        player.stop();
-    });
-
+    Sheets.init();
+    setupSettings();
+    new Reader();
 });

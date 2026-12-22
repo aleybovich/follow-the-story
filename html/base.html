@@ -4,121 +4,19 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#fbf8f3">
     <title>{{template "title" .}} - Story Player</title>
     <script>window.APP_BUILD = "{{.BuildNum}}";</script>
     <script src="assets/js/config.js?v={{.BuildNum}}"></script>
     <script src="assets/js/utils.js?v={{.BuildNum}}"></script>
-    <script src="assets/js/picker.js?v={{.BuildNum}}"></script>
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
-    <link rel="stylesheet" href="assets/css/fontawesome.min.css">
-    <link rel="stylesheet" href="assets/css/bulma.min.css">
-    <link rel="stylesheet" href="assets/css/base.css?v={{.BuildNum}}">
-    <link rel="stylesheet" href="assets/css/menu.css?v={{.BuildNum}}">
     {{template "styles" .}}
 </head>
 
 <body>
-    <button class="hamburger-btn" id="hamburgerBtn">
-        <div class="hamburger-icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="3" y1="12" x2="21" y2="12"></line>
-                <line x1="3" y1="6" x2="21" y2="6"></line>
-                <line x1="3" y1="18" x2="21" y2="18"></line>
-            </svg>
-        </div>
-    </button>
-
-    <div class="settings-overlay" id="settingsOverlay"></div>
-
-    <div class="settings-menu" id="settingsMenu">
-        <div class="settings-content">
-            <div class="mb-4">
-                <h2 class="title is-4 mb-0" data-i18n="settings_header">Settings</h2>
-            </div>
-
-            <div class="field">
-                <label class="label" data-i18n="your_lang_label">Your language</label>
-                <div class="control">
-                    <div class="select is-fullwidth">
-                        <select id="langSelect">
-                            <option value="en-US">🇺🇸 English</option>
-                            <option value="vi-VN">🇻🇳 Tiếng Việt</option>
-                            <option value="es-ES">🇪🇸 Español</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="label" data-i18n="story_lang_label">Story language</label>
-                <div class="control">
-                    <div class="select is-fullwidth">
-                        <select id="storyLangSelect"></select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="label" data-i18n="level_label">Level</label>
-                <div class="control">
-                    <div class="select is-fullwidth">
-                        <select id="storyLevelSelect"></select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <label class="label" data-i18n="voice_label">Voice</label>
-                <div class="control">
-                    <div class="select is-fullwidth">
-                        <select id="voiceSelect"></select>
-                    </div>
-                </div>
-            </div>
-
-            <div class="field">
-                <div class="is-flex is-justify-content-space-between">
-                    <label class="label" data-i18n="speed_label">Reading Speed</label>
-                    <span id="rateValue">0.80x</span>
-                </div>
-                <div class="control slider-container">
-                    <input type="range" id="rateSlider" min="0.1" max="1" value="0.8" step="0.1">
-                </div>
-            </div>
-
-            <div class="field">
-                <div class="is-flex is-justify-content-space-between">
-                    <label class="label" data-i18n="pause_label">Pause Between Sentences</label>
-                    <span id="pauseValue">300ms</span>
-                </div>
-                <div class="control slider-container">
-                    <input type="range" id="pauseSlider" min="100" max="1000" value="300" step="50">
-                </div>
-            </div>
-
-            <div class="field mt-5">
-                <a href="help.html" class="button is-light is-fullwidth">
-                    <span class="icon" style="color: #888; display: inline-flex; align-items: center;">
-                        <svg style="width:1em;height:1em" viewBox="0 0 24 24">
-                            <path fill="currentColor"
-                                d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z" />
-                        </svg>
-                    </span>
-                    <span data-i18n="help_btn">Help & Guide</span>
-                </a>
-            </div>
-
-            <div class="field mt-4 pt-4" style="border-top: 1px solid #eee;">
-                <small class="build-tag">Build: v{{.BuildNum}} ({{.BuildTime}})</small>
-            </div>
-        </div>
-    </div>
-
     {{template "content" .}}
 
-    <script src="assets/js/menu.js?v={{.BuildNum}}"></script>
     <script src="assets/js/i18n.js?v={{.BuildNum}}"></script>
     {{template "scripts" .}}
 </body>

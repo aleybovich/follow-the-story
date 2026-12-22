@@ -75,6 +75,7 @@ func (st Story) Parts() []Chapter {
 type TemplateData struct {
 	BuildNum  string
 	BuildTime string
+	Page      string // template file of the page, e.g. "study.html"
 }
 
 var (
@@ -258,7 +259,7 @@ func getStoryHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func renderTemplate(w http.ResponseWriter, pageName string) {
-	data := TemplateData{BuildNum: buildNum, BuildTime: buildTime}
+	data := TemplateData{BuildNum: buildNum, BuildTime: buildTime, Page: pageName}
 	tmpl, ok := pageTemplates[pageName]
 	if !ok {
 		http.Error(w, "Template not found", http.StatusNotFound)
@@ -288,7 +289,7 @@ func main() {
 	pages := []string{"study.html", "practice.html", "help.html"}
 
 	for _, page := range pages {
-		tmpl, err := template.ParseFiles("html/base.html", "html/"+page)
+		tmpl, err := template.ParseFiles("html/base.html", "html/shell.html", "html/"+page)
 		if err != nil {
 			log.Fatalf("Failed to parse template %s: %v", page, err)
 		}
